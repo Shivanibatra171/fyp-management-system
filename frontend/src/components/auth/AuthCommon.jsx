@@ -23,7 +23,7 @@ export const GoogleIcon = ({ className = "w-5 h-5" }) => (
 );
 
 // Top-Right Accent Sparkles / Burst Marks matching Mockup
-export const SparklesAccent = ({ className = "text-indigo-500" }) => (
+export const SparklesAccent = ({ className = "text-[#176B55]" }) => (
   <svg
     width="24"
     height="24"
@@ -41,7 +41,7 @@ export const SparklesAccent = ({ className = "text-indigo-500" }) => (
 );
 
 // Delicate Campus & City Outline Vector Skyline matching Mockup Bottom Edge
-export const SkylineDecoration = ({ className = "w-full text-indigo-300/40" }) => (
+export const SkylineDecoration = ({ className = "w-full text-[#176B55]/30" }) => (
   <div className="w-full overflow-hidden select-none pointer-events-none mt-2">
     <svg
       viewBox="0 0 500 36"

@@ -7,13 +7,21 @@ export default {
   theme: {
     extend: {
       colors: {
+        fypGreen: {
+          dark: '#0B3F32',
+          DEFAULT: '#176B55',
+          light: '#228c70',
+          hover: '#093328',
+          subtle: '#e6f4f0',
+          border: '#b8ded4',
+        },
         forest: {
           950: '#041d15',
-          900: '#06281e',
-          850: '#093226',
-          800: '#0d3b2e', // Primary deep forest green matching video
-          700: '#114b3b',
-          600: '#14634f',
+          900: '#0B3F32', // User exact background
+          850: '#0d4739',
+          800: '#176B55', // User exact highlight/button
+          700: '#1c7d64',
+          600: '#228c70',
           500: '#10b981', // Vibrant emerald
           400: '#34d399',
           300: '#6ee7b7',
@@ -21,30 +29,31 @@ export default {
           100: '#d1fae5',
           50: '#f0fdf4',
         },
+        // Remap legacy coffee/caramel/cream directly to green/white to guarantee 0 brown/skin anywhere
         coffee: {
-          950: '#26140b',
-          900: '#331b10',
-          850: '#382115',
-          800: '#482b1e',
-          700: '#5c3827',
-          600: '#754732',
-          500: '#945c42',
+          950: '#0B3F32',
+          900: '#0B3F32',
+          850: '#0B3F32',
+          800: '#0B3F32',
+          700: '#176B55',
+          600: '#176B55',
+          500: '#228c70',
         },
         caramel: {
-          700: '#8c4e24',
-          600: '#a35f2f',
-          500: '#b5743d',
-          400: '#c98a53',
-          300: '#dda473',
-          200: '#ebc29f',
-          100: '#f6dfcd',
+          700: '#0B3F32',
+          600: '#176B55',
+          500: '#176B55',
+          400: '#228c70',
+          300: '#6ee7b7',
+          200: '#a7f3d0',
+          100: '#d1fae5',
         },
         cream: {
-          50: '#fbf8f4',
-          100: '#f7f1eb',
-          200: '#ece1d5',
-          300: '#dfd1c3',
-          400: '#c8b6a3',
+          50: '#ffffff',
+          100: '#f8fafc',
+          200: '#e2e8f0',
+          300: '#cbd5e1',
+          400: '#94a3b8',
         },
       },
       fontFamily: {

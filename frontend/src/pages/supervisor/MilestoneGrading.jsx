@@ -120,25 +120,25 @@ const MilestoneGrading = () => {
       
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#382115] flex items-center gap-3">
-          <Award className="w-7 h-7 text-[#b5743d]" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B3F32] flex items-center gap-3">
+          <Award className="w-7 h-7 text-[#176B55]" />
           Milestone Evaluation & Grading
         </h1>
-        <p className="text-[#7a6455] text-sm mt-1">
+        <p className="text-[#64748b] text-sm mt-1">
           Evaluate project milestones, score defenses, record formal remarks, and automatically compute official letter grades.
         </p>
       </div>
 
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#b5743d]" />
-          <p className="text-xs font-semibold text-[#8c7a6b]">Loading active projects...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-[#176B55]" />
+          <p className="text-xs font-semibold text-[#64748b]">Loading active projects...</p>
         </div>
       ) : projects.length === 0 ? (
-        <div className="text-center py-20 bg-white border border-[#ece1d5] rounded-3xl p-6 shadow-sm space-y-3">
-          <FolderKanban className="w-12 h-12 text-[#8c7a6b]/50 mx-auto" />
-          <h3 className="font-extrabold text-[#382115] text-lg">No Active Projects to Grade</h3>
-          <p className="text-xs text-[#7a6455] max-w-sm mx-auto">
+        <div className="text-center py-20 bg-white border border-[#e2e8f0] rounded-3xl p-6 shadow-sm space-y-3">
+          <FolderKanban className="w-12 h-12 text-[#64748b]/50 mx-auto" />
+          <h3 className="font-extrabold text-[#0B3F32] text-lg">No Active Projects to Grade</h3>
+          <p className="text-xs text-[#64748b] max-w-sm mx-auto">
             Once student proposals are approved, active project workspaces will appear here for milestone grading.
           </p>
         </div>
@@ -146,8 +146,8 @@ const MilestoneGrading = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Left Form: Award Marks */}
-          <div className="lg:col-span-7 bg-white border border-[#ece1d5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-            <h2 className="text-lg font-bold text-[#382115] border-b border-[#ece1d5] pb-3">
+          <div className="lg:col-span-7 bg-white border border-[#e2e8f0] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+            <h2 className="text-lg font-bold text-[#0B3F32] border-b border-[#e2e8f0] pb-3">
               Score Submission Form
             </h2>
 
@@ -155,13 +155,13 @@ const MilestoneGrading = () => {
               
               {/* Select Project */}
               <div>
-                <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
                   Select Project & Student Team *
                 </label>
                 <select
                   value={selectedProjectId}
                   onChange={(e) => setSelectedProjectId(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-sm text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d] transition font-medium"
+                  className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55] transition font-medium"
                 >
                   {projects.map((proj) => {
                     const studentNames = (proj.students || []).map((s) => s.name).join(', ');
@@ -176,13 +176,13 @@ const MilestoneGrading = () => {
 
               {/* Milestone Selection */}
               <div>
-                <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
                   Milestone Category *
                 </label>
                 <select
                   value={milestoneKey}
                   onChange={(e) => setMilestoneKey(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-sm text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d] transition font-medium"
+                  className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55] transition font-medium"
                 >
                   <option value="proposal_defense">Proposal Defense (Initial Phase)</option>
                   <option value="srs">Software Requirements Specification (SRS)</option>
@@ -195,7 +195,7 @@ const MilestoneGrading = () => {
               {/* Marks Awarded & Max Marks */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
                     Marks Awarded *
                   </label>
                   <input
@@ -206,27 +206,27 @@ const MilestoneGrading = () => {
                     value={marksAwarded}
                     onChange={(e) => setMarksAwarded(e.target.value)}
                     placeholder="e.g., 88"
-                    className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-sm text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d] transition font-bold"
+                    className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55] transition font-bold"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
                     Total / Max Marks
                   </label>
                   <input
                     type="number"
                     value={maxMarks}
                     onChange={(e) => setMaxMarks(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-sm text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d] transition font-medium"
+                    className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55] transition font-medium"
                   />
                 </div>
               </div>
 
               {/* Remarks */}
               <div>
-                <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
                   Evaluation Feedback & Remarks
                 </label>
                 <textarea
@@ -234,7 +234,7 @@ const MilestoneGrading = () => {
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
                   placeholder="e.g., Strong technical implementation of deep learning pipeline; excellent defense presentation."
-                  className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-sm text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d] transition"
+                  className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55] transition"
                 />
               </div>
 
@@ -242,7 +242,7 @@ const MilestoneGrading = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#382115] hover:bg-[#2b1810] text-[#f7efe6] font-bold text-xs uppercase tracking-wider shadow-md transition disabled:opacity-50"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#0B3F32] hover:bg-[#093328] text-[#e6f4f0] font-bold text-xs uppercase tracking-wider shadow-md transition disabled:opacity-50"
                 >
                   {submitting ? (
                     <>
@@ -251,7 +251,7 @@ const MilestoneGrading = () => {
                     </>
                   ) : (
                     <>
-                      <Award className="w-4 h-4 text-[#C98A53]" />
+                      <Award className="w-4 h-4 text-[#228c70]" />
                       <span>Publish Milestone Marks</span>
                     </>
                   )}
@@ -266,16 +266,16 @@ const MilestoneGrading = () => {
             
             {/* Project Quick Overview Card */}
             {selectedProject && (
-              <div className="bg-white border border-[#ece1d5] rounded-3xl p-6 shadow-sm space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#8c7a6b]">
+              <div className="bg-white border border-[#e2e8f0] rounded-3xl p-6 shadow-sm space-y-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
                   Selected Candidate
                 </div>
-                <h3 className="font-extrabold text-[#382115] text-base">
+                <h3 className="font-extrabold text-[#0B3F32] text-base">
                   {selectedProject.title}
                 </h3>
-                <div className="text-xs text-[#5d4638] space-y-1">
+                <div className="text-xs text-[#334155] space-y-1">
                   <div><strong>Domain:</strong> {selectedProject.domain}</div>
-                  <div><strong>Status:</strong> <span className="uppercase text-[#8c4e24] font-bold">{selectedProject.status}</span></div>
+                  <div><strong>Status:</strong> <span className="uppercase text-[#115443] font-bold">{selectedProject.status}</span></div>
                   <div><strong>Milestone:</strong> <span className="uppercase">{selectedProject.currentMilestone}</span></div>
                   {selectedProject.finalGrade && (
                     <div className="text-sm font-black text-emerald-800 pt-1">
@@ -287,35 +287,35 @@ const MilestoneGrading = () => {
             )}
 
             {/* Published Marks History for this Project */}
-            <div className="bg-white border border-[#ece1d5] rounded-3xl p-6 shadow-sm space-y-4">
-              <h3 className="font-extrabold text-[#382115] text-sm flex items-center gap-2">
-                <History className="w-4 h-4 text-[#b5743d]" />
+            <div className="bg-white border border-[#e2e8f0] rounded-3xl p-6 shadow-sm space-y-4">
+              <h3 className="font-extrabold text-[#0B3F32] text-sm flex items-center gap-2">
+                <History className="w-4 h-4 text-[#176B55]" />
                 <span>Recorded Marks for this Project</span>
               </h3>
 
               {loadingMarks ? (
                 <div className="flex items-center justify-center py-6">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#b5743d]" />
+                  <Loader2 className="w-5 h-5 animate-spin text-[#176B55]" />
                 </div>
               ) : projectMarks.length > 0 ? (
-                <div className="divide-y divide-[#ece1d5]">
+                <div className="divide-y divide-[#e2e8f0]">
                   {projectMarks.map((m) => (
                     <div key={m._id} className="py-3 flex items-start justify-between gap-3 text-xs">
                       <div>
-                        <div className="font-bold text-[#382115] capitalize">
+                        <div className="font-bold text-[#0B3F32] capitalize">
                           {m.milestoneKey.replace('_', ' ')}
                         </div>
                         {m.remarks && (
-                          <div className="text-[11px] text-[#7a6455] italic mt-0.5">
+                          <div className="text-[11px] text-[#64748b] italic mt-0.5">
                             "{m.remarks}"
                           </div>
                         )}
-                        <div className="text-[10px] text-[#8c7a6b] mt-0.5">
+                        <div className="text-[10px] text-[#64748b] mt-0.5">
                           {new Date(m.createdAt).toLocaleDateString()}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="font-black text-sm text-[#8c4e24]">
+                        <span className="font-black text-sm text-[#115443]">
                           {m.marksAwarded} / {m.maxMarks}
                         </span>
                         <div className="text-[10px] font-bold text-emerald-700">
@@ -326,7 +326,7 @@ const MilestoneGrading = () => {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-6 text-xs text-[#8c7a6b] bg-[#faf6f0] rounded-2xl border border-dashed border-[#ece1d5]">
+                <div className="text-center py-6 text-xs text-[#64748b] bg-[#f8fafc] rounded-2xl border border-dashed border-[#e2e8f0]">
                   No milestones graded yet for this project.
                 </div>
               )}

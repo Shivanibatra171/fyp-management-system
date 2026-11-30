@@ -19,7 +19,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
       role: 'student',
       roleLabel: 'Student',
       icon: GraduationCap,
-      avatarColor: 'bg-indigo-600',
+      avatarColor: 'bg-[#176B55]',
     },
     {
       name: 'Dr. Khursheed',
@@ -27,7 +27,15 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
       role: 'supervisor',
       roleLabel: 'Supervisor (Faculty)',
       icon: Users,
-      avatarColor: 'bg-emerald-600',
+      avatarColor: 'bg-[#176B55]',
+    },
+    {
+      name: 'Dr. Khursheed',
+      email: 'dr.khursheed@university.edu',
+      role: 'supervisor',
+      roleLabel: 'Supervisor (Faculty)',
+      icon: Users,
+      avatarColor: 'bg-[#1c7d64]',
     },
     {
       name: 'FYP Coordinator / Admin',
@@ -35,7 +43,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
       role: 'admin',
       roleLabel: 'Administrator',
       icon: ShieldCheck,
-      avatarColor: 'bg-purple-700',
+      avatarColor: 'bg-[#0B3F32]',
     },
   ];
 
@@ -125,7 +133,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
                       type="button"
                       disabled={loading}
                       onClick={() => handleQuickSelect(account)}
-                      className="w-full p-3 rounded-2xl border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50/40 text-left transition flex items-center justify-between group disabled:opacity-50"
+                      className="w-full p-3 rounded-2xl border border-gray-200 hover:border-[#176B55] hover:bg-emerald-50/50 text-left transition flex items-center justify-between group disabled:opacity-50"
                     >
                       <div className="flex items-center gap-3">
                         <div
@@ -134,17 +142,17 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
                           {account.name.charAt(0)}
                         </div>
                         <div>
-                          <div className="text-sm font-bold text-gray-900 group-hover:text-indigo-600 transition">
+                          <div className="text-sm font-bold text-gray-900 group-hover:text-[#176B55] transition">
                             {account.name}
                           </div>
                           <div className="text-xs text-gray-500">{account.email}</div>
-                          <div className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1">
+                          <div className="text-[10px] font-semibold text-[#0B3F32] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1">
                             <Icon className="w-3 h-3" />
                             {account.roleLabel}
                           </div>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition" />
+                      <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#176B55] group-hover:translate-x-1 transition" />
                     </button>
                   );
                 })}
@@ -154,9 +162,9 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
                 <button
                   type="button"
                   onClick={() => setCustomMode(true)}
-                  className="w-full py-2.5 px-4 rounded-xl border border-dashed border-gray-300 hover:border-indigo-400 hover:bg-gray-50 text-xs font-semibold text-gray-700 flex items-center justify-center gap-2 transition"
+                  className="w-full py-2.5 px-4 rounded-xl border border-dashed border-gray-300 hover:border-[#176B55] hover:bg-emerald-50/30 text-xs font-semibold text-gray-700 flex items-center justify-center gap-2 transition"
                 >
-                  <User className="w-3.5 h-3.5 text-indigo-600" />
+                  <User className="w-3.5 h-3.5 text-[#176B55]" />
                   <span>Use another Google account</span>
                 </button>
               </div>
@@ -168,7 +176,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
                 <button
                   type="button"
                   onClick={() => setCustomMode(false)}
-                  className="text-xs text-indigo-600 hover:underline font-semibold"
+                  className="text-xs text-[#176B55] hover:underline font-semibold"
                 >
                   &larr; Back to list
                 </button>
@@ -185,7 +193,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
                     placeholder="Your Google Display Name"
-                    className="w-full bg-gray-50 border border-gray-200 focus:border-indigo-600 rounded-xl pl-9 pr-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full bg-gray-50 border border-gray-200 focus:border-[#176B55] rounded-xl pl-9 pr-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
@@ -202,7 +210,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
                     onChange={(e) => setCustomEmail(e.target.value)}
                     placeholder="you@gmail.com or you@university.edu"
                     required
-                    className="w-full bg-gray-50 border border-gray-200 focus:border-indigo-600 rounded-xl pl-9 pr-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full bg-gray-50 border border-gray-200 focus:border-[#176B55] rounded-xl pl-9 pr-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
@@ -225,7 +233,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
                         onClick={() => setSelectedRole(r.id)}
                         className={`py-2 px-2 rounded-xl text-xs font-bold border flex flex-col items-center gap-1 transition ${
                           selectedRole === r.id
-                            ? 'bg-indigo-50 border-indigo-600 text-indigo-700'
+                            ? 'bg-emerald-50 border-[#176B55] text-[#0B3F32]'
                             : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
                         }`}
                       >
@@ -240,7 +248,7 @@ const GoogleAuthModal = ({ isOpen, onClose, onGoogleSignIn, defaultRole = 'stude
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 transition disabled:opacity-50"
+                className="w-full mt-3 bg-[#176B55] hover:bg-[#0B3F32] text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-950/20 transition disabled:opacity-50"
               >
                 {loading ? 'Authenticating...' : 'Sign In with Google Account'}
                 <ArrowRight className="w-3.5 h-3.5" />

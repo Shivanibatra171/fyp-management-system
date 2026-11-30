@@ -162,23 +162,23 @@ const SupervisorAllocation = () => {
       
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#382115] flex items-center gap-3">
-          <UserCheck className="w-7 h-7 text-[#b5743d]" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B3F32] flex items-center gap-3">
+          <UserCheck className="w-7 h-7 text-[#176B55]" />
           Supervisor Allocation Engine
         </h1>
-        <p className="text-[#7a6455] text-sm mt-1">
+        <p className="text-[#64748b] text-sm mt-1">
           Pair enrolled candidates and FYP project proposals with faculty supervisors to balance workloads.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-[#ece1d5] gap-6 text-sm font-bold">
+      <div className="flex border-b border-[#e2e8f0] gap-6 text-sm font-bold">
         <button
           onClick={() => setActiveTab('students')}
           className={`pb-3 transition relative flex items-center gap-2 ${
             activeTab === 'students'
-              ? 'text-[#382115] border-b-2 border-[#b5743d]'
-              : 'text-[#8c7a6b] hover:text-[#382115]'
+              ? 'text-[#0B3F32] border-b-2 border-[#176B55]'
+              : 'text-[#64748b] hover:text-[#0B3F32]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -189,8 +189,8 @@ const SupervisorAllocation = () => {
           onClick={() => setActiveTab('proposals')}
           className={`pb-3 transition relative flex items-center gap-2 ${
             activeTab === 'proposals'
-              ? 'text-[#382115] border-b-2 border-[#b5743d]'
-              : 'text-[#8c7a6b] hover:text-[#382115]'
+              ? 'text-[#0B3F32] border-b-2 border-[#176B55]'
+              : 'text-[#64748b] hover:text-[#0B3F32]'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -200,19 +200,19 @@ const SupervisorAllocation = () => {
 
       {/* Tab 1: Allocate by Student */}
       {activeTab === 'students' && (
-        <div className="bg-white border border-[#ece1d5] rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="bg-white border border-[#e2e8f0] rounded-3xl p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative max-w-md w-full">
-              <Search className="w-4 h-4 text-[#8c7a6b] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748b] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
                 placeholder="Search students by name, ID, or email..."
-                className="w-full bg-[#faf6f0] border border-[#ece1d5] rounded-xl pl-10 pr-3 py-2 text-xs sm:text-sm text-[#382115] placeholder-[#8c7a6b] focus:outline-none focus:ring-2 focus:ring-[#b5743d]"
+                className="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl pl-10 pr-3 py-2 text-xs sm:text-sm text-[#0B3F32] placeholder-[#64748b] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
               />
             </div>
-            <div className="text-xs text-[#8c7a6b]">
+            <div className="text-xs text-[#64748b]">
               Showing <strong>{filteredStudents.length}</strong> students
             </div>
           </div>
@@ -220,7 +220,7 @@ const SupervisorAllocation = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#ece1d5] text-[11px] font-bold text-[#8c7a6b] uppercase tracking-wider bg-[#faf6f0]/60">
+                <tr className="border-b border-[#e2e8f0] text-[11px] font-bold text-[#64748b] uppercase tracking-wider bg-[#f8fafc]/60">
                   <th className="py-3 px-3">Student</th>
                   <th className="py-3 px-3">Department / Batch</th>
                   <th className="py-3 px-3">Currently Assigned</th>
@@ -228,11 +228,11 @@ const SupervisorAllocation = () => {
                   <th className="py-3 px-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ece1d5]">
+              <tbody className="divide-y divide-[#e2e8f0]">
                 {loading ? (
                   <tr>
-                    <td colSpan="5" className="py-12 text-center text-[#8c7a6b]">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#b5743d] mx-auto mb-2" />
+                    <td colSpan="5" className="py-12 text-center text-[#64748b]">
+                      <Loader2 className="w-6 h-6 animate-spin text-[#176B55] mx-auto mb-2" />
                       Loading students...
                     </td>
                   </tr>
@@ -242,12 +242,12 @@ const SupervisorAllocation = () => {
                     const selectedSup = selectedSupervisorForStudent[stu._id] || '';
 
                     return (
-                      <tr key={stu._id} className="hover:bg-[#faf6f0] transition">
+                      <tr key={stu._id} className="hover:bg-[#f8fafc] transition">
                         <td className="py-3.5 px-3">
-                          <div className="font-bold text-[#382115]">{stu.name}</div>
-                          <div className="text-xs text-[#8c7a6b]">{stu.studentId} • {stu.email}</div>
+                          <div className="font-bold text-[#0B3F32]">{stu.name}</div>
+                          <div className="text-xs text-[#64748b]">{stu.studentId} • {stu.email}</div>
                         </td>
-                        <td className="py-3.5 px-3 text-xs text-[#5d4638]">
+                        <td className="py-3.5 px-3 text-xs text-[#334155]">
                           {stu.department} ({stu.batch || '2023'})
                         </td>
                         <td className="py-3.5 px-3">
@@ -270,7 +270,7 @@ const SupervisorAllocation = () => {
                                 [stu._id]: e.target.value,
                               })
                             }
-                            className="w-full max-w-xs px-3 py-1.5 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-xs text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d]"
+                            className="w-full max-w-xs px-3 py-1.5 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-xs text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
                           >
                             <option value="">-- Choose Faculty Supervisor --</option>
                             {supervisors.map((s) => (
@@ -284,7 +284,7 @@ const SupervisorAllocation = () => {
                           <button
                             onClick={() => handleAssignStudent(stu._id)}
                             disabled={assigningId === stu._id || !selectedSup}
-                            className="px-4 py-1.5 rounded-xl bg-[#382115] hover:bg-[#2b1810] text-[#f7efe6] font-bold text-xs uppercase tracking-wider transition disabled:opacity-40"
+                            className="px-4 py-1.5 rounded-xl bg-[#0B3F32] hover:bg-[#093328] text-[#e6f4f0] font-bold text-xs uppercase tracking-wider transition disabled:opacity-40"
                           >
                             {assigningId === stu._id ? 'Assigning...' : 'Assign'}
                           </button>
@@ -294,7 +294,7 @@ const SupervisorAllocation = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="5" className="py-8 text-center text-xs text-[#8c7a6b]">
+                    <td colSpan="5" className="py-8 text-center text-xs text-[#64748b]">
                       No students found matching your search.
                     </td>
                   </tr>
@@ -307,19 +307,19 @@ const SupervisorAllocation = () => {
 
       {/* Tab 2: Allocate by Proposal */}
       {activeTab === 'proposals' && (
-        <div className="bg-white border border-[#ece1d5] rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="bg-white border border-[#e2e8f0] rounded-3xl p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative max-w-md w-full">
-              <Search className="w-4 h-4 text-[#8c7a6b] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748b] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={proposalSearch}
                 onChange={(e) => setProposalSearch(e.target.value)}
                 placeholder="Search proposals by title, student, or domain..."
-                className="w-full bg-[#faf6f0] border border-[#ece1d5] rounded-xl pl-10 pr-3 py-2 text-xs sm:text-sm text-[#382115] placeholder-[#8c7a6b] focus:outline-none focus:ring-2 focus:ring-[#b5743d]"
+                className="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl pl-10 pr-3 py-2 text-xs sm:text-sm text-[#0B3F32] placeholder-[#64748b] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
               />
             </div>
-            <div className="text-xs text-[#8c7a6b]">
+            <div className="text-xs text-[#64748b]">
               Showing <strong>{filteredProposals.length}</strong> proposals
             </div>
           </div>
@@ -327,7 +327,7 @@ const SupervisorAllocation = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#ece1d5] text-[11px] font-bold text-[#8c7a6b] uppercase tracking-wider bg-[#faf6f0]/60">
+                <tr className="border-b border-[#e2e8f0] text-[11px] font-bold text-[#64748b] uppercase tracking-wider bg-[#f8fafc]/60">
                   <th className="py-3 px-3">Proposal Title</th>
                   <th className="py-3 px-3">Candidate / Team</th>
                   <th className="py-3 px-3">Domain</th>
@@ -336,11 +336,11 @@ const SupervisorAllocation = () => {
                   <th className="py-3 px-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ece1d5]">
+              <tbody className="divide-y divide-[#e2e8f0]">
                 {loading ? (
                   <tr>
-                    <td colSpan="6" className="py-12 text-center text-[#8c7a6b]">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#b5743d] mx-auto mb-2" />
+                    <td colSpan="6" className="py-12 text-center text-[#64748b]">
+                      <Loader2 className="w-6 h-6 animate-spin text-[#176B55] mx-auto mb-2" />
                       Loading proposals...
                     </td>
                   </tr>
@@ -350,14 +350,14 @@ const SupervisorAllocation = () => {
                     const selectedSup = selectedSupervisorForProposal[prop._id] || '';
 
                     return (
-                      <tr key={prop._id} className="hover:bg-[#faf6f0] transition">
-                        <td className="py-3.5 px-3 max-w-xs truncate font-bold text-[#382115]">
+                      <tr key={prop._id} className="hover:bg-[#f8fafc] transition">
+                        <td className="py-3.5 px-3 max-w-xs truncate font-bold text-[#0B3F32]">
                           {prop.title}
                         </td>
-                        <td className="py-3.5 px-3 text-xs text-[#5d4638]">
+                        <td className="py-3.5 px-3 text-xs text-[#334155]">
                           {prop.submittedBy?.name || 'Student'}
                         </td>
-                        <td className="py-3.5 px-3 text-xs text-[#7a6455]">
+                        <td className="py-3.5 px-3 text-xs text-[#64748b]">
                           {prop.domain}
                         </td>
                         <td className="py-3.5 px-3">
@@ -380,7 +380,7 @@ const SupervisorAllocation = () => {
                                 [prop._id]: e.target.value,
                               })
                             }
-                            className="w-full max-w-xs px-3 py-1.5 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-xs text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d]"
+                            className="w-full max-w-xs px-3 py-1.5 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-xs text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
                           >
                             <option value="">-- Choose Faculty Supervisor --</option>
                             {supervisors.map((s) => (
@@ -394,7 +394,7 @@ const SupervisorAllocation = () => {
                           <button
                             onClick={() => handleAssignProposal(prop._id)}
                             disabled={assigningId === prop._id || !selectedSup}
-                            className="px-4 py-1.5 rounded-xl bg-[#382115] hover:bg-[#2b1810] text-[#f7efe6] font-bold text-xs uppercase tracking-wider transition disabled:opacity-40"
+                            className="px-4 py-1.5 rounded-xl bg-[#0B3F32] hover:bg-[#093328] text-[#e6f4f0] font-bold text-xs uppercase tracking-wider transition disabled:opacity-40"
                           >
                             {assigningId === prop._id ? 'Assigning...' : 'Assign'}
                           </button>
@@ -404,7 +404,7 @@ const SupervisorAllocation = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="6" className="py-8 text-center text-xs text-[#8c7a6b]">
+                    <td colSpan="6" className="py-8 text-center text-xs text-[#64748b]">
                       No proposals found matching your search.
                     </td>
                   </tr>

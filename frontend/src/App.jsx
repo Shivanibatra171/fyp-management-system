@@ -39,11 +39,11 @@ const RootRedirect = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f7f1eb] flex flex-col items-center justify-center p-4">
-        <div className="w-14 h-14 rounded-2xl bg-[#382115] text-white flex items-center justify-center font-extrabold text-xl shadow-lg mb-4 animate-bounce">
+      <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center p-4">
+        <div className="w-14 h-14 rounded-2xl bg-[#0B3F32] text-white flex items-center justify-center font-extrabold text-xl shadow-lg mb-4 animate-bounce">
           FYP
         </div>
-        <p className="text-sm font-bold text-[#382115]">Loading University FYP Portal...</p>
+        <p className="text-sm font-bold text-[#0B3F32]">Loading University FYP Portal...</p>
       </div>
     );
   }

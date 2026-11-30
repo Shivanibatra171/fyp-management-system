@@ -151,10 +151,10 @@ const ManageProjects = () => {
       sortable: true,
       render: (row) => (
         <div className="max-w-xs">
-          <div className="font-bold text-[#382115] truncate" title={row.title}>
+          <div className="font-bold text-[#0B3F32] truncate" title={row.title}>
             {row.title}
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c4e24] bg-[#faf6f0] px-2 py-0.5 rounded border border-[#ece1d5]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#115443] bg-[#f8fafc] px-2 py-0.5 rounded border border-[#e2e8f0]">
             {row.domain || 'General CS'}
           </span>
         </div>
@@ -164,12 +164,12 @@ const ManageProjects = () => {
       header: 'Student Team',
       accessor: 'students',
       render: (row) => (
-        <div className="text-xs text-[#5d4638]">
+        <div className="text-xs text-[#334155]">
           {row.students && row.students.length > 0 ? (
             row.students.map((s, idx) => (
               <div key={s._id || idx} className="truncate">
-                <span className="font-bold text-[#382115]">{s.name}</span>{' '}
-                <span className="text-[11px] text-[#8c7a6b]">({s.studentId || s.email})</span>
+                <span className="font-bold text-[#0B3F32]">{s.name}</span>{' '}
+                <span className="text-[11px] text-[#64748b]">({s.studentId || s.email})</span>
               </div>
             ))
           ) : (
@@ -184,7 +184,7 @@ const ManageProjects = () => {
       render: (row) => (
         <div className="flex items-center gap-2">
           {row.supervisor?.name ? (
-            <span className="text-xs font-semibold text-[#382115]">
+            <span className="text-xs font-semibold text-[#0B3F32]">
               {row.supervisor.name}
             </span>
           ) : (
@@ -197,7 +197,7 @@ const ManageProjects = () => {
               setReassignModalProject(row);
               setNewSupervisorId(row.supervisor?._id || '');
             }}
-            className="text-[11px] font-bold text-[#b5743d] hover:text-[#8c4e24] underline ml-1"
+            className="text-[11px] font-bold text-[#176B55] hover:text-[#115443] underline ml-1"
             title="Reassign supervisor"
           >
             Change
@@ -209,7 +209,7 @@ const ManageProjects = () => {
       header: 'Current Milestone',
       accessor: 'currentMilestone',
       render: (row) => (
-        <span className="text-xs font-bold uppercase tracking-wider text-[#5d4638] bg-[#faf6f0] px-2.5 py-1 rounded-lg border border-[#ece1d5]">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#334155] bg-[#f8fafc] px-2.5 py-1 rounded-lg border border-[#e2e8f0]">
           {(row.currentMilestone || 'srs').replace('_', ' ')}
         </span>
       ),
@@ -243,9 +243,9 @@ const ManageProjects = () => {
       render: (row) => (
         <button
           onClick={() => setSelectedProject(row)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#faf6f0] hover:bg-[#f7efe6] border border-[#ece1d5] text-xs font-bold text-[#382115] transition"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f8fafc] hover:bg-[#e6f4f0] border border-[#e2e8f0] text-xs font-bold text-[#0B3F32] transition"
         >
-          <Eye className="w-3.5 h-3.5 text-[#b5743d]" />
+          <Eye className="w-3.5 h-3.5 text-[#176B55]" />
           <span>Details</span>
         </button>
       ),
@@ -257,11 +257,11 @@ const ManageProjects = () => {
       
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#382115] flex items-center gap-3">
-          <FolderKanban className="w-7 h-7 text-[#b5743d]" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B3F32] flex items-center gap-3">
+          <FolderKanban className="w-7 h-7 text-[#176B55]" />
           Manage Final Year Projects
         </h1>
-        <p className="text-[#7a6455] text-sm mt-1">
+        <p className="text-[#64748b] text-sm mt-1">
           Monitor all active and completed student projects, track current milestones, and manage supervisor allocations.
         </p>
       </div>
@@ -289,7 +289,7 @@ const ManageProjects = () => {
                 setStatusFilter(e.target.value);
                 fetchProjects(1, search, e.target.value, domainFilter);
               }}
-              className="px-3 py-2 bg-[#faf6f0] border border-[#ece1d5] rounded-xl text-xs font-semibold text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d]"
+              className="px-3 py-2 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-xs font-semibold text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
             >
               <option value="">All Statuses</option>
               <option value="in-progress">In Progress</option>
@@ -302,7 +302,7 @@ const ManageProjects = () => {
                 setDomainFilter(e.target.value);
                 fetchProjects(1, search, statusFilter, e.target.value);
               }}
-              className="px-3 py-2 bg-[#faf6f0] border border-[#ece1d5] rounded-xl text-xs font-semibold text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d]"
+              className="px-3 py-2 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-xs font-semibold text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
             >
               <option value="">All Domains</option>
               <option value="Artificial Intelligence">AI & Deep Learning</option>
@@ -317,14 +317,14 @@ const ManageProjects = () => {
 
       {/* Project Details Modal */}
       {selectedProject && (
-        <div className="fixed inset-0 bg-[#382115]/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#ece1d5] rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl space-y-5 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-4 border-b border-[#ece1d5] pb-4">
+        <div className="fixed inset-0 bg-[#0B3F32]/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#e2e8f0] rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl space-y-5 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e2e8f0] pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c7a6b]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
                   Project Overview
                 </span>
-                <h3 className="font-extrabold text-[#382115] text-lg sm:text-xl mt-0.5">
+                <h3 className="font-extrabold text-[#0B3F32] text-lg sm:text-xl mt-0.5">
                   {selectedProject.title}
                 </h3>
               </div>
@@ -338,26 +338,26 @@ const ManageProjects = () => {
 
             <div className="space-y-4">
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#8c7a6b] mb-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748b] mb-1">
                   Abstract & Objectives
                 </h4>
-                <p className="text-sm text-[#382115] leading-relaxed bg-[#faf6f0] p-4 rounded-2xl border border-[#ece1d5]">
+                <p className="text-sm text-[#0B3F32] leading-relaxed bg-[#f8fafc] p-4 rounded-2xl border border-[#e2e8f0]">
                   {selectedProject.abstract}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="p-3.5 rounded-2xl bg-[#faf6f0] border border-[#ece1d5]">
-                  <div className="text-[10px] font-bold text-[#8c7a6b] uppercase">Supervisor</div>
-                  <div className="font-bold text-[#382115] mt-0.5">
+                <div className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+                  <div className="text-[10px] font-bold text-[#64748b] uppercase">Supervisor</div>
+                  <div className="font-bold text-[#0B3F32] mt-0.5">
                     {selectedProject.supervisor?.name || 'Unassigned'}
                   </div>
-                  <div className="text-[11px] text-[#7a6455]">{selectedProject.supervisor?.email}</div>
+                  <div className="text-[11px] text-[#64748b]">{selectedProject.supervisor?.email}</div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#faf6f0] border border-[#ece1d5]">
-                  <div className="text-[10px] font-bold text-[#8c7a6b] uppercase">Status & Milestone</div>
-                  <div className="font-bold text-[#382115] mt-0.5 uppercase">
+                <div className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+                  <div className="text-[10px] font-bold text-[#64748b] uppercase">Status & Milestone</div>
+                  <div className="font-bold text-[#0B3F32] mt-0.5 uppercase">
                     {selectedProject.status} • {selectedProject.currentMilestone}
                   </div>
                   {selectedProject.finalGrade && (
@@ -370,14 +370,14 @@ const ManageProjects = () => {
 
               {selectedProject.technologies && selectedProject.technologies.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#8c7a6b] mb-1.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748b] mb-1.5">
                     Technologies
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedProject.technologies.map((t, idx) => (
                       <span
                         key={idx}
-                        className="px-2.5 py-1 rounded-lg bg-[#faf6f0] border border-[#ece1d5] text-xs font-medium text-[#7a6455]"
+                        className="px-2.5 py-1 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs font-medium text-[#64748b]"
                       >
                         {t}
                       </span>
@@ -387,10 +387,10 @@ const ManageProjects = () => {
               )}
             </div>
 
-            <div className="pt-3 border-t border-[#ece1d5] flex justify-end">
+            <div className="pt-3 border-t border-[#e2e8f0] flex justify-end">
               <button
                 onClick={() => setSelectedProject(null)}
-                className="px-6 py-2.5 rounded-xl bg-[#382115] text-[#f7efe6] font-bold text-xs uppercase tracking-wider hover:bg-[#2b1810] transition"
+                className="px-6 py-2.5 rounded-xl bg-[#0B3F32] text-[#e6f4f0] font-bold text-xs uppercase tracking-wider hover:bg-[#093328] transition"
               >
                 Close
               </button>
@@ -401,14 +401,14 @@ const ManageProjects = () => {
 
       {/* Reassign Supervisor Modal */}
       {reassignModalProject && (
-        <div className="fixed inset-0 bg-[#382115]/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#ece1d5] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-start justify-between border-b border-[#ece1d5] pb-3">
+        <div className="fixed inset-0 bg-[#0B3F32]/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#e2e8f0] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-start justify-between border-b border-[#e2e8f0] pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c7a6b]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
                   Reallocate Supervisor
                 </span>
-                <h3 className="font-extrabold text-[#382115] text-base mt-0.5 truncate max-w-xs">
+                <h3 className="font-extrabold text-[#0B3F32] text-base mt-0.5 truncate max-w-xs">
                   {reassignModalProject.title}
                 </h3>
               </div>
@@ -422,13 +422,13 @@ const ManageProjects = () => {
 
             <form onSubmit={handleReassignSupervisor} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-1.5">
                   Select New Faculty Supervisor *
                 </label>
                 <select
                   value={newSupervisorId}
                   onChange={(e) => setNewSupervisorId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-sm text-[#382115] focus:outline-none focus:ring-2 focus:ring-[#b5743d]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
                   required
                 >
                   <option value="">-- Choose Supervisor --</option>
@@ -451,7 +451,7 @@ const ManageProjects = () => {
                 <button
                   type="submit"
                   disabled={reassigning || !newSupervisorId}
-                  className="px-6 py-2 rounded-xl bg-[#382115] text-[#f7efe6] font-bold text-xs uppercase tracking-wider hover:bg-[#2b1810] transition disabled:opacity-50 flex items-center gap-2"
+                  className="px-6 py-2 rounded-xl bg-[#0B3F32] text-[#e6f4f0] font-bold text-xs uppercase tracking-wider hover:bg-[#093328] transition disabled:opacity-50 flex items-center gap-2"
                 >
                   {reassigning && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Save Allocation</span>

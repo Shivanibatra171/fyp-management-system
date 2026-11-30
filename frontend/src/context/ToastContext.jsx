@@ -46,14 +46,14 @@ export const ToastProvider = ({ children }) => {
                 ? 'bg-[#fff5f5] border-[#fecaca] text-[#991b1b]'
                 : item.type === 'warning'
                 ? 'bg-[#fffbeb] border-[#fde68a] text-[#92400e]'
-                : 'bg-[#fdfaf6] border-[#e2d5c5] text-[#382115]'
+                : 'bg-[#fdfaf6] border-[#e2d5c5] text-[#0B3F32]'
             }`}
           >
             <div className="shrink-0 mt-0.5">
               {item.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-600" />}
               {item.type === 'error' && <AlertCircle className="w-5 h-5 text-rose-600" />}
               {item.type === 'warning' && <AlertTriangle className="w-5 h-5 text-amber-600" />}
-              {item.type === 'info' && <Info className="w-5 h-5 text-[#b5743d]" />}
+              {item.type === 'info' && <Info className="w-5 h-5 text-[#176B55]" />}
             </div>
             <div className="flex-1 text-sm font-medium leading-snug">
               {item.message}

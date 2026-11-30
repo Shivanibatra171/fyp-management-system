@@ -161,8 +161,8 @@ const ProposalSubmission = () => {
   if (checkingExisting) {
     return (
       <div className="flex flex-col items-center justify-center py-24 space-y-4 text-center">
-        <Loader2 className="w-10 h-10 animate-spin text-[#b5743d]" />
-        <p className="text-sm font-semibold text-[#8c7a6b]">Verifying proposal status...</p>
+        <Loader2 className="w-10 h-10 animate-spin text-[#176B55]" />
+        <p className="text-sm font-semibold text-[#64748b]">Verifying proposal status...</p>
       </div>
     );
   }
@@ -171,27 +171,27 @@ const ProposalSubmission = () => {
   if (existingProposal && ['pending', 'approved'].includes(existingProposal.status)) {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="bg-white border border-[#ece1d5] rounded-3xl p-8 sm:p-10 shadow-sm space-y-6">
+        <div className="bg-white border border-[#e2e8f0] rounded-3xl p-8 sm:p-10 shadow-sm space-y-6">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200">
               <CheckCircle2 className="w-8 h-8 text-amber-700" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold text-[#382115]">
+              <h1 className="text-2xl font-extrabold text-[#0B3F32]">
                 Proposal Already Active
               </h1>
-              <p className="text-sm text-[#7a6455] mt-0.5">
+              <p className="text-sm text-[#64748b] mt-0.5">
                 You have already submitted an FYP proposal that is currently{' '}
-                <span className="font-bold uppercase text-[#8c4e24]">
+                <span className="font-bold uppercase text-[#115443]">
                   {existingProposal.status}
                 </span>.
               </p>
             </div>
           </div>
 
-          <div className="p-6 bg-[#f7efe6] rounded-2xl border border-[#e2d2c1] space-y-3">
+          <div className="p-6 bg-[#e6f4f0] rounded-2xl border border-[#b8ded4] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#8c7a6b]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">
                 Active Proposal Title
               </span>
               <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
@@ -202,30 +202,30 @@ const ProposalSubmission = () => {
                 Status: {existingProposal.status}
               </span>
             </div>
-            <h2 className="text-xl font-bold text-[#382115]">
+            <h2 className="text-xl font-bold text-[#0B3F32]">
               {existingProposal.title}
             </h2>
-            <p className="text-sm text-[#5d4638] leading-relaxed">
+            <p className="text-sm text-[#334155] leading-relaxed">
               {existingProposal.abstract}
             </p>
-            <div className="pt-2 flex flex-wrap gap-4 text-xs font-medium text-[#7a6455]">
-              <div><strong className="text-[#382115]">Domain:</strong> {existingProposal.domain}</div>
-              <div><strong className="text-[#382115]">Supervisor:</strong> {existingProposal.supervisor?.name || 'Dr. Khursheed'}</div>
-              <div><strong className="text-[#382115]">AI Similarity:</strong> {existingProposal.similarityScore || 0}%</div>
+            <div className="pt-2 flex flex-wrap gap-4 text-xs font-medium text-[#64748b]">
+              <div><strong className="text-[#0B3F32]">Domain:</strong> {existingProposal.domain}</div>
+              <div><strong className="text-[#0B3F32]">Supervisor:</strong> {existingProposal.supervisor?.name || 'Dr. Khursheed'}</div>
+              <div><strong className="text-[#0B3F32]">AI Similarity:</strong> {existingProposal.similarityScore || 0}%</div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <Link
               to="/student/project-status"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#382115] text-[#f7efe6] font-semibold text-sm hover:bg-[#2b1810] shadow-md transition"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0B3F32] text-[#e6f4f0] font-semibold text-sm hover:bg-[#093328] shadow-md transition"
             >
               <span>View Full Project Status</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/student/documents"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-[#ece1d5] text-[#5d4638] font-semibold text-sm hover:bg-[#f7efe6] transition"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-[#e2e8f0] text-[#334155] font-semibold text-sm hover:bg-[#e6f4f0] transition"
             >
               <span>Upload Milestone Deliverables</span>
             </Link>
@@ -240,11 +240,11 @@ const ProposalSubmission = () => {
       
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#382115] flex items-center gap-3">
-          <FileText className="w-7 h-7 text-[#b5743d]" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B3F32] flex items-center gap-3">
+          <FileText className="w-7 h-7 text-[#176B55]" />
           Submit FYP Proposal
         </h1>
-        <p className="text-[#7a6455] text-sm mt-1">
+        <p className="text-[#64748b] text-sm mt-1">
           Draft your Final Year Project proposal. You can run an AI semantic similarity check to ensure originality before final submission.
         </p>
       </div>
@@ -260,11 +260,11 @@ const ProposalSubmission = () => {
       )}
 
       {/* Main Submission Form */}
-      <form onSubmit={handleSubmit} className="bg-white border border-[#ece1d5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+      <form onSubmit={handleSubmit} className="bg-white border border-[#e2e8f0] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
         
         {/* Title */}
         <div>
-          <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+          <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
             Project Proposal Title <span className="text-rose-500">*</span>
           </label>
           <input
@@ -273,7 +273,7 @@ const ProposalSubmission = () => {
             value={formData.title}
             onChange={handleChange}
             placeholder="e.g., Autonomous Drone Delivery Navigation with Deep Reinforcement Learning"
-            className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-[#382115] text-sm focus:outline-none focus:ring-2 focus:ring-[#b5743d] focus:bg-white transition"
+            className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-[#0B3F32] text-sm focus:outline-none focus:ring-2 focus:ring-[#176B55] focus:bg-white transition"
             required
           />
         </div>
@@ -281,14 +281,14 @@ const ProposalSubmission = () => {
         {/* Domain & Supervisor */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
               Domain / Specialization <span className="text-rose-500">*</span>
             </label>
             <select
               name="domain"
               value={formData.domain}
               onChange={handleChange}
-              className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-[#382115] text-sm focus:outline-none focus:ring-2 focus:ring-[#b5743d] focus:bg-white transition"
+              className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-[#0B3F32] text-sm focus:outline-none focus:ring-2 focus:ring-[#176B55] focus:bg-white transition"
             >
               <option value="Artificial Intelligence">Artificial Intelligence & Deep Learning</option>
               <option value="Web & Cloud Computing">Web & Cloud Computing</option>
@@ -302,14 +302,14 @@ const ProposalSubmission = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
               Select Desired Supervisor
             </label>
             <select
               name="supervisor"
               value={formData.supervisor}
               onChange={handleChange}
-              className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-[#382115] text-sm focus:outline-none focus:ring-2 focus:ring-[#b5743d] focus:bg-white transition"
+              className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-[#0B3F32] text-sm focus:outline-none focus:ring-2 focus:ring-[#176B55] focus:bg-white transition"
             >
               <option value="">-- Faculty Supervisor (Auto / Assigned) --</option>
               {supervisors.map((s) => (
@@ -324,10 +324,10 @@ const ProposalSubmission = () => {
         {/* Abstract */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider">
+            <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider">
               Project Abstract / Summary <span className="text-rose-500">*</span>
             </label>
-            <span className="text-xs text-[#8c7a6b]">
+            <span className="text-xs text-[#64748b]">
               Minimum 50 words recommended
             </span>
           </div>
@@ -337,7 +337,7 @@ const ProposalSubmission = () => {
             value={formData.abstract}
             onChange={handleChange}
             placeholder="Describe the problem statement, objectives, proposed methodology, technical architecture, and expected outcomes..."
-            className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-[#382115] text-sm focus:outline-none focus:ring-2 focus:ring-[#b5743d] focus:bg-white transition"
+            className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-[#0B3F32] text-sm focus:outline-none focus:ring-2 focus:ring-[#176B55] focus:bg-white transition"
             required
           />
         </div>
@@ -345,7 +345,7 @@ const ProposalSubmission = () => {
         {/* Technologies & Group Members */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
               Technologies / Tools (Comma-separated)
             </label>
             <input
@@ -354,12 +354,12 @@ const ProposalSubmission = () => {
               value={formData.technologies}
               onChange={handleChange}
               placeholder="e.g., PyTorch, React, Node.js, ROS, OpenCV"
-              className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-[#382115] text-sm focus:outline-none focus:ring-2 focus:ring-[#b5743d] focus:bg-white transition"
+              className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-[#0B3F32] text-sm focus:outline-none focus:ring-2 focus:ring-[#176B55] focus:bg-white transition"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#8c7a6b] uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[#64748b] uppercase tracking-wider mb-2">
               Team / Group Members (Comma-separated)
             </label>
             <input
@@ -368,16 +368,16 @@ const ProposalSubmission = () => {
               value={formData.groupMembers}
               onChange={handleChange}
               placeholder="e.g., Ali Ahmed, Bilal Khan"
-              className="w-full px-4 py-3 rounded-xl border border-[#ece1d5] bg-[#faf6f0] text-[#382115] text-sm focus:outline-none focus:ring-2 focus:ring-[#b5743d] focus:bg-white transition"
+              className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-[#0B3F32] text-sm focus:outline-none focus:ring-2 focus:ring-[#176B55] focus:bg-white transition"
             />
           </div>
         </div>
 
         {/* AI PRE-CHECK CALLOUT BAR */}
-        <div className="p-5 rounded-2xl bg-[#382115] text-[#f7efe6] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
+        <div className="p-5 rounded-2xl bg-[#0B3F32] text-[#e6f4f0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 font-bold text-sm text-[#f7efe6]">
-              <Cpu className="w-4 h-4 text-[#C98A53]" />
+            <div className="flex items-center gap-2 font-bold text-sm text-[#e6f4f0]">
+              <Cpu className="w-4 h-4 text-[#228c70]" />
               <span>Step 1: Check AI Semantic Similarity First</span>
             </div>
             <p className="text-xs text-[#d1c2b5] max-w-xl">
@@ -388,7 +388,7 @@ const ProposalSubmission = () => {
             type="button"
             onClick={handleCheckSimilarity}
             disabled={aiChecking || submitting}
-            className="shrink-0 px-5 py-2.5 rounded-xl bg-[#C98A53] hover:bg-[#b5743d] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition disabled:opacity-50 flex items-center gap-2"
+            className="shrink-0 px-5 py-2.5 rounded-xl bg-[#228c70] hover:bg-[#176B55] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition disabled:opacity-50 flex items-center gap-2"
           >
             {aiChecking ? (
               <>
@@ -421,10 +421,10 @@ const ProposalSubmission = () => {
                   <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                 )}
                 <div>
-                  <h3 className="font-extrabold text-[#382115] text-base">
+                  <h3 className="font-extrabold text-[#0B3F32] text-base">
                     AI Semantic Analysis Results
                   </h3>
-                  <p className="text-xs text-[#7a6455]">
+                  <p className="text-xs text-[#64748b]">
                     Evaluated across {aiReport.totalCompared ?? 0} archived FYPs using Sentence-Transformers (all-MiniLM-L6-v2)
                   </p>
                 </div>
@@ -452,7 +452,7 @@ const ProposalSubmission = () => {
             {/* Top Matching Projects Table */}
             {aiReport.topMatches && aiReport.topMatches.length > 0 && (
               <div className="space-y-2">
-                <div className="text-[11px] font-bold text-[#8c7a6b] uppercase tracking-wider">
+                <div className="text-[11px] font-bold text-[#64748b] uppercase tracking-wider">
                   Top Matching Archived Projects & Percentage:
                 </div>
                 <div className="grid grid-cols-1 gap-2.5">
@@ -462,10 +462,10 @@ const ProposalSubmission = () => {
                       className="bg-white/90 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                     >
                       <div className="space-y-1">
-                        <div className="font-bold text-xs text-[#382115]">
+                        <div className="font-bold text-xs text-[#0B3F32]">
                           {m.title}
                         </div>
-                        <div className="text-[11px] text-[#7a6455] flex flex-wrap gap-3">
+                        <div className="text-[11px] text-[#64748b] flex flex-wrap gap-3">
                           <span>Domain: <strong>{m.domain || 'CS'}</strong></span>
                           <span>Year: <strong>{m.year || 2024}</strong></span>
                         </div>
@@ -485,7 +485,7 @@ const ProposalSubmission = () => {
                             style={{ width: `${Math.min(m.similarityPercentage, 100)}%` }}
                           />
                         </div>
-                        <span className="text-xs font-black text-[#382115] w-10 text-right">
+                        <span className="text-xs font-black text-[#0B3F32] w-10 text-right">
                           {m.similarityPercentage}%
                         </span>
                       </div>
@@ -498,11 +498,11 @@ const ProposalSubmission = () => {
         )}
 
         {/* Final Submission Button */}
-        <div className="pt-4 border-t border-[#ece1d5] flex items-center justify-end gap-4">
+        <div className="pt-4 border-t border-[#e2e8f0] flex items-center justify-end gap-4">
           <button
             type="submit"
             disabled={submitting}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-[#382115] hover:bg-[#2b1810] text-[#f7efe6] font-bold text-sm shadow-md transition disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-[#0B3F32] hover:bg-[#093328] text-[#e6f4f0] font-bold text-sm shadow-md transition disabled:opacity-50"
           >
             {submitting ? (
               <>
