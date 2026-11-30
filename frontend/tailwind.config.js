@@ -7,6 +7,20 @@ export default {
   theme: {
     extend: {
       colors: {
+        forest: {
+          950: '#041d15',
+          900: '#06281e',
+          850: '#093226',
+          800: '#0d3b2e', // Primary deep forest green matching video
+          700: '#114b3b',
+          600: '#14634f',
+          500: '#10b981', // Vibrant emerald
+          400: '#34d399',
+          300: '#6ee7b7',
+          200: '#a7f3d0',
+          100: '#d1fae5',
+          50: '#f0fdf4',
+        },
         coffee: {
           950: '#26140b',
           900: '#331b10',

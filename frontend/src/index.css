@@ -6,26 +6,26 @@
 
 @layer base {
   body {
-    background-color: #f7f1eb;
-    color: #2b1810;
+    background-color: #f8fafc;
+    color: #0f172a;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Custom scrollbar matching warm theme */
+/* Custom scrollbar matching Forest Green theme */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f0e6dc;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbb8a6;
+  background: #cbd5e1;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a9927d;
+  background: #0d3b2e;
 }

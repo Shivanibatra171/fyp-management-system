@@ -10,12 +10,12 @@ import {
   Briefcase,
   FileCheck,
   Award,
-  UserCog,
   UserCheck,
   Database,
   Cpu,
   TrendingUp,
   FolderKanban,
+  CheckCircle2,
   X,
 } from 'lucide-react';
 
@@ -42,12 +42,12 @@ const Sidebar = ({ isOpen, onClose }) => {
         ];
       case 'admin':
         return [
-          { to: '/admin', label: 'System Analytics', icon: LayoutDashboard, end: true },
-          { to: '/admin/students', label: 'Manage Students', icon: Users },
-          { to: '/admin/supervisors', label: 'Manage Supervisors', icon: Briefcase },
-          { to: '/admin/allocation', label: 'Assign Supervisors', icon: UserCheck },
+          { to: '/admin', label: 'Dashboard Overview', icon: LayoutDashboard, end: true },
           { to: '/admin/projects', label: 'Manage Projects', icon: FolderKanban },
-          { to: '/admin/previous-fyps', label: 'Past FYPs & CSV', icon: Database },
+          { to: '/admin/students', label: 'Student Directory', icon: Users },
+          { to: '/admin/supervisors', label: 'Faculty Supervisors', icon: Briefcase },
+          { to: '/admin/allocation', label: 'Supervisor Allocations', icon: UserCheck },
+          { to: '/admin/previous-fyps', label: 'Past Archives & CSV', icon: Database },
         ];
       default:
         return [];
@@ -61,27 +61,27 @@ const Sidebar = ({ isOpen, onClose }) => {
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-coffee-950/50 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 lg:top-16 z-50 lg:z-20 h-full lg:h-[calc(100vh-4rem)] w-64 bg-white border-r border-[#ece1d5] flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-sm ${
+        className={`fixed lg:sticky top-0 lg:top-16 z-50 lg:z-20 h-full lg:h-[calc(100vh-4rem)] w-64 bg-white border-r border-gray-200 flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-xs ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div className="p-4">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#ece1d5] lg:hidden">
-            <span className="font-bold text-[#382115]">Navigation</span>
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 lg:hidden">
+            <span className="font-bold text-gray-900">Navigation</span>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-black hover:bg-cream-100"
+              className="p-1.5 rounded-lg text-gray-500 hover:text-black hover:bg-gray-100"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="text-[11px] font-bold text-[#8c7a6b] uppercase tracking-wider px-3 mb-2.5">
+          <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-3 mb-2.5">
             {user?.role ? `${user.role} workspace` : 'Menu'}
           </div>
 
@@ -95,10 +95,10 @@ const Sidebar = ({ isOpen, onClose }) => {
                   end={link.end}
                   onClick={() => onClose && onClose()}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
                       isActive
-                        ? 'bg-[#f7efe6] text-[#8c4e24] border-l-4 border-[#b5743d] shadow-sm'
-                        : 'text-[#5d4638] hover:text-[#2b1810] hover:bg-[#faf6f0]'
+                        ? 'bg-[#0d3b2e] text-white shadow-sm shadow-emerald-950/20'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-emerald-50/60'
                     }`
                   }
                 >
@@ -110,14 +110,20 @@ const Sidebar = ({ isOpen, onClose }) => {
           </nav>
         </div>
 
-        {/* AI Engine Status Card matching Mockup theme */}
-        <div className="p-4 m-3 rounded-2xl bg-[#382115] text-white shadow-md">
-          <div className="flex items-center gap-2 text-xs font-bold text-caramel-300 mb-1">
-            <Cpu className="w-3.5 h-3.5 text-caramel-400" />
-            <span>AI Similarity Detection</span>
+        {/* AI Engine Status Card matching Forest Green Theme in Video */}
+        <div className="p-4 m-3 rounded-2xl bg-gradient-to-br from-[#0d3b2e] to-[#07241c] text-white shadow-md shadow-emerald-950/20 relative overflow-hidden border border-emerald-800/40">
+          <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+              <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+              <span>AI Similarity Detection</span>
+            </div>
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
           </div>
-          <p className="text-[11px] text-cream-200 leading-relaxed">
-            all-MiniLM-L6-v2 active on port 8000. Semantic check against historical FYPs.
+          <p className="text-[11px] text-emerald-100/80 leading-relaxed font-normal">
+            all-MiniLM-L6-v2 active on port 8000. Real-time duplicate screening against 84+ historical FYPs.
           </p>
         </div>
       </aside>
