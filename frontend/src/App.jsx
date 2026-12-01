@@ -17,6 +17,7 @@ import ProposalSubmission from './pages/student/ProposalSubmission';
 import ProjectStatusPage from './pages/student/ProjectStatusPage';
 import PreviousFypsSearch from './pages/student/PreviousFypsSearch';
 import DocumentUpload from './pages/student/DocumentUpload';
+import AiSimilarityDashboard from './pages/student/AiSimilarityDashboard';
 
 // Supervisor Pages
 import SupervisorDashboard from './pages/supervisor/SupervisorDashboard';
@@ -78,6 +79,7 @@ function App() {
         <Route path="project-status" element={<ProjectStatusPage />} />
         <Route path="previous-fyps" element={<PreviousFypsSearch />} />
         <Route path="documents" element={<DocumentUpload />} />
+        <Route path="ai-similarity" element={<AiSimilarityDashboard />} />
       </Route>
 
       {/* Supervisor Portal */}

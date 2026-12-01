@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { User, PreviousFYP, Proposal, Project } = require('../models');
 const { parsePreviousFypCsv } = require('../services/csvService');
+const { buildDomainCondition } = require('../utils/domainFilter');
 
 // ==========================================
 // 1. USER MANAGEMENT (STUDENTS & SUPERVISORS)
@@ -507,26 +508,11 @@ const getPreviousFyps = async (req, res, next) => {
     const { search, domain, year, page = 1, limit = 10 } = req.query;
 
     const query = {};
+    const andConditions = [];
 
-    if (domain && domain.trim()) {
-      const d = domain.trim();
-      if (d === 'Artificial Intelligence' || d === 'AI') {
-        query.domain = /Artificial Intelligence|AI|Machine Learning|Deep Learning|NLP/i;
-      } else if (d === 'Computer Vision') {
-        query.domain = /Computer Vision|Vision/i;
-      } else if (d === 'Cybersecurity' || d.toLowerCase().includes('cyber')) {
-        query.domain = /Cybersecurity|Security/i;
-      } else if (d === 'Web & Cloud' || d.toLowerCase().includes('web') || d.toLowerCase().includes('cloud')) {
-        query.domain = /Web & Cloud|Web|Cloud/i;
-      } else if (d === 'IoT' || d.toLowerCase().includes('iot')) {
-        query.domain = /IoT|Embedded/i;
-      } else if (d === 'Bioinformatics' || d.toLowerCase().includes('bio')) {
-        query.domain = /Bioinformatics|Healthcare/i;
-      } else if (d === 'Blockchain' || d.toLowerCase().includes('block')) {
-        query.domain = /Blockchain|FinTech/i;
-      } else {
-        query.domain = new RegExp(d, 'i');
-      }
+    const domainCond = buildDomainCondition(domain, true);
+    if (domainCond) {
+      andConditions.push(domainCond);
     }
 
     if (year) {
@@ -535,14 +521,21 @@ const getPreviousFyps = async (req, res, next) => {
 
     if (search) {
       const searchRegex = new RegExp(search.trim(), 'i');
-      query.$or = [
-        { title: searchRegex },
-        { abstract: searchRegex },
-        { supervisorName: searchRegex },
-        { studentNames: searchRegex },
-        { technologies: searchRegex },
-        { domain: searchRegex },
-      ];
+      andConditions.push({
+        $or: [
+          { title: searchRegex },
+          { abstract: searchRegex },
+          { supervisorName: searchRegex },
+          { studentNames: searchRegex },
+          { technologies: searchRegex },
+          { domain: searchRegex },
+          { categories: searchRegex },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
     }
 
     const pageNum = parseInt(page, 10) || 1;
@@ -811,30 +804,15 @@ const getAllProposals = async (req, res, next) => {
     const { status, domain, supervisor, search, page = 1, limit = 10 } = req.query;
 
     const query = {};
+    const andConditions = [];
 
     if (status) {
       query.status = status;
     }
 
-    if (domain && domain.trim()) {
-      const d = domain.trim();
-      if (d === 'Artificial Intelligence' || d === 'AI') {
-        query.domain = /Artificial Intelligence|AI|Machine Learning|Deep Learning|NLP/i;
-      } else if (d === 'Computer Vision') {
-        query.domain = /Computer Vision|Vision/i;
-      } else if (d === 'Cybersecurity' || d.toLowerCase().includes('cyber')) {
-        query.domain = /Cybersecurity|Security/i;
-      } else if (d === 'Web & Cloud' || d.toLowerCase().includes('web') || d.toLowerCase().includes('cloud')) {
-        query.domain = /Web & Cloud|Web|Cloud/i;
-      } else if (d === 'IoT' || d.toLowerCase().includes('iot')) {
-        query.domain = /IoT|Embedded/i;
-      } else if (d === 'Bioinformatics' || d.toLowerCase().includes('bio')) {
-        query.domain = /Bioinformatics|Healthcare/i;
-      } else if (d === 'Blockchain' || d.toLowerCase().includes('block')) {
-        query.domain = /Blockchain|FinTech/i;
-      } else {
-        query.domain = new RegExp(d, 'i');
-      }
+    const domainCond = buildDomainCondition(domain, false);
+    if (domainCond) {
+      andConditions.push(domainCond);
     }
 
     if (supervisor) {
@@ -843,12 +821,18 @@ const getAllProposals = async (req, res, next) => {
 
     if (search) {
       const searchRegex = new RegExp(search.trim(), 'i');
-      query.$or = [
-        { title: searchRegex },
-        { abstract: searchRegex },
-        { domain: searchRegex },
-        { technologies: searchRegex },
-      ];
+      andConditions.push({
+        $or: [
+          { title: searchRegex },
+          { abstract: searchRegex },
+          { domain: searchRegex },
+          { technologies: searchRegex },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
     }
 
     const pageNum = parseInt(page, 10) || 1;
@@ -887,30 +871,15 @@ const getAllProjects = async (req, res, next) => {
     const { status, domain, supervisor, search, page = 1, limit = 10 } = req.query;
 
     const query = {};
+    const andConditions = [];
 
     if (status) {
       query.status = status;
     }
 
-    if (domain && domain.trim()) {
-      const d = domain.trim();
-      if (d === 'Artificial Intelligence' || d === 'AI') {
-        query.domain = /Artificial Intelligence|AI|Machine Learning|Deep Learning|NLP/i;
-      } else if (d === 'Computer Vision') {
-        query.domain = /Computer Vision|Vision/i;
-      } else if (d === 'Cybersecurity' || d.toLowerCase().includes('cyber')) {
-        query.domain = /Cybersecurity|Security/i;
-      } else if (d === 'Web & Cloud' || d.toLowerCase().includes('web') || d.toLowerCase().includes('cloud')) {
-        query.domain = /Web & Cloud|Web|Cloud/i;
-      } else if (d === 'IoT' || d.toLowerCase().includes('iot')) {
-        query.domain = /IoT|Embedded/i;
-      } else if (d === 'Bioinformatics' || d.toLowerCase().includes('bio')) {
-        query.domain = /Bioinformatics|Healthcare/i;
-      } else if (d === 'Blockchain' || d.toLowerCase().includes('block')) {
-        query.domain = /Blockchain|FinTech/i;
-      } else {
-        query.domain = new RegExp(d, 'i');
-      }
+    const domainCond = buildDomainCondition(domain, false);
+    if (domainCond) {
+      andConditions.push(domainCond);
     }
 
     if (supervisor) {
@@ -919,12 +888,18 @@ const getAllProjects = async (req, res, next) => {
 
     if (search) {
       const searchRegex = new RegExp(search.trim(), 'i');
-      query.$or = [
-        { title: searchRegex },
-        { abstract: searchRegex },
-        { domain: searchRegex },
-        { technologies: searchRegex },
-      ];
+      andConditions.push({
+        $or: [
+          { title: searchRegex },
+          { abstract: searchRegex },
+          { domain: searchRegex },
+          { technologies: searchRegex },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
     }
 
     const pageNum = parseInt(page, 10) || 1;

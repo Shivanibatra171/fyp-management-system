@@ -12,6 +12,7 @@ const {
   SimilarityResult,
 } = require('../models');
 const { checkProposalSimilarity } = require('../services/aiService');
+const { buildDomainCondition } = require('../utils/domainFilter');
 
 // @desc    Submit FYP Proposal
 // @route   POST /api/student/proposals
@@ -269,47 +270,39 @@ const searchPreviousFyps = async (req, res, next) => {
     const { search, keyword, year, technology, domain, page = 1, limit = 10 } = req.query;
 
     const query = {};
+    const andConditions = [];
 
     const searchTerm = search || keyword;
     if (searchTerm) {
       const searchRegex = new RegExp(searchTerm.trim(), 'i');
-      query.$or = [
-        { title: searchRegex },
-        { abstract: searchRegex },
-        { supervisorName: searchRegex },
-        { studentNames: searchRegex },
-        { technologies: searchRegex },
-        { domain: searchRegex },
-      ];
+      andConditions.push({
+        $or: [
+          { title: searchRegex },
+          { abstract: searchRegex },
+          { supervisorName: searchRegex },
+          { studentNames: searchRegex },
+          { technologies: searchRegex },
+          { domain: searchRegex },
+          { categories: searchRegex },
+        ],
+      });
     }
 
     if (year) {
       query.year = parseInt(year, 10);
     }
 
-    if (domain && domain.trim()) {
-      const d = domain.trim();
-      if (d === 'Artificial Intelligence' || d === 'AI') {
-        query.domain = /Artificial Intelligence|AI|Machine Learning|Deep Learning|NLP/i;
-      } else if (d === 'Computer Vision') {
-        query.domain = /Computer Vision|Vision/i;
-      } else if (d === 'Cybersecurity' || d.toLowerCase().includes('cyber')) {
-        query.domain = /Cybersecurity|Security/i;
-      } else if (d === 'Web & Cloud' || d.toLowerCase().includes('web') || d.toLowerCase().includes('cloud')) {
-        query.domain = /Web & Cloud|Web|Cloud/i;
-      } else if (d === 'IoT' || d.toLowerCase().includes('iot')) {
-        query.domain = /IoT|Embedded/i;
-      } else if (d === 'Bioinformatics' || d.toLowerCase().includes('bio')) {
-        query.domain = /Bioinformatics|Healthcare/i;
-      } else if (d === 'Blockchain' || d.toLowerCase().includes('block')) {
-        query.domain = /Blockchain|FinTech/i;
-      } else {
-        query.domain = new RegExp(d, 'i');
-      }
+    const domainCond = buildDomainCondition(domain, true);
+    if (domainCond) {
+      andConditions.push(domainCond);
     }
 
     if (technology) {
       query.technologies = { $elemMatch: { $regex: technology.trim(), $options: 'i' } };
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
     }
 
     const pageNum = parseInt(page, 10) || 1;
@@ -545,16 +538,88 @@ const checkSimilarityPreSubmit = async (req, res, next) => {
         maxSimilarity: aiResult.max_similarity || 0,
         hasWarning: aiResult.has_warning || false,
         warningMessage: aiResult.warning_message || '',
+        engine: aiResult.engine || 'embedded-tfidf-semantic-nlp-v2',
         topMatches: (aiResult.top_matches || []).map((m) => ({
           id: m.id,
           title: m.title,
           abstract: m.abstract,
           year: m.year,
           domain: m.domain,
+          categories: m.categories || [],
+          technologies: m.technologies || [],
+          supervisorName: m.supervisorName || 'Faculty Supervisor',
+          matchedKeywords: m.matched_keywords || [],
+          matchedTerms: m.matched_terms || [],
           similarityPercentage: m.similarity_percentage,
         })),
         totalCompared: aiResult.total_compared || 0,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get AI Similarity Detection Dashboard overview & corpus analytics for student
+// @route   GET /api/student/ai-similarity/overview
+// @access  Student only
+const getAiSimilarityOverview = async (req, res, next) => {
+  try {
+    const [allPastFyps, activeProposal, activeProject] = await Promise.all([
+      PreviousFYP.find({}).select('title domain categories year technologies supervisorName abstract').lean(),
+      Proposal.findOne({ submittedBy: req.user._id })
+        .sort({ createdAt: -1 })
+        .populate('similarityResult')
+        .lean(),
+      Project.findOne({ students: req.user._id }).sort({ createdAt: -1 }).lean(),
+    ]);
+
+    // Domain counts across corpus
+    const domainCountsMap = {};
+    for (const item of allPastFyps) {
+      const dom = item.domain || 'Other';
+      domainCountsMap[dom] = (domainCountsMap[dom] || 0) + 1;
+    }
+
+    const domainBreakdown = Object.entries(domainCountsMap)
+      .map(([domain, count]) => ({ domain, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Run live similarity against student's current project/proposal if present
+    let currentAnalysis = null;
+    const targetTitle = activeProject?.title || activeProposal?.title;
+    const targetAbstract = activeProject?.abstract || activeProposal?.abstract;
+
+    if (targetTitle && targetAbstract) {
+      const aiResult = await checkProposalSimilarity(targetTitle, targetAbstract);
+      currentAnalysis = {
+        title: targetTitle,
+        domain: activeProject?.domain || activeProposal?.domain || 'Computer Science',
+        maxSimilarity: aiResult.max_similarity || 0,
+        hasWarning: aiResult.has_warning || false,
+        warningMessage: aiResult.warning_message || '',
+        topMatches: (aiResult.top_matches || []).map((m) => ({
+          id: m.id,
+          title: m.title,
+          abstract: m.abstract,
+          year: m.year,
+          domain: m.domain,
+          categories: m.categories || [],
+          technologies: m.technologies || [],
+          supervisorName: m.supervisorName || 'Faculty Supervisor',
+          matchedKeywords: m.matched_keywords || [],
+          similarityPercentage: m.similarity_percentage,
+        })),
+        totalCompared: aiResult.total_compared || allPastFyps.length,
+      };
+    }
+
+    return res.status(200).json({
+      success: true,
+      corpusTotal: allPastFyps.length,
+      domainBreakdown,
+      recentProjects: allPastFyps.slice(0, 6),
+      currentAnalysis,
     });
   } catch (error) {
     next(error);
@@ -583,6 +648,7 @@ const getSupervisorsList = async (req, res, next) => {
 module.exports = {
   submitProposal,
   checkSimilarityPreSubmit,
+  getAiSimilarityOverview,
   getSupervisorsList,
   getMyProjectStatus,
   searchPreviousFyps,

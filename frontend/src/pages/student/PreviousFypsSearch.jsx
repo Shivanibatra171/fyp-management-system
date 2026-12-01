@@ -111,11 +111,17 @@ const PreviousFypsSearch = () => {
               <option value="">All Domains</option>
               <option value="Artificial Intelligence">Artificial Intelligence</option>
               <option value="Computer Vision">Computer Vision</option>
-              <option value="Cybersecurity">Cybersecurity & Networks</option>
-              <option value="Web & Cloud">Web & Cloud Computing</option>
+              <option value="Web Application">Web Application</option>
+              <option value="Mobile Application">Mobile Application</option>
+              <option value="Data Analysis">Data Analysis</option>
+              <option value="E-Commerce">E-Commerce</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="FinTech">FinTech</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="Blockchain">Blockchain</option>
+              <option value="Education">Education</option>
+              <option value="Agriculture">Agriculture</option>
               <option value="IoT">IoT & Embedded Systems</option>
-              <option value="Bioinformatics">Bioinformatics</option>
-              <option value="Blockchain">Blockchain & FinTech</option>
             </select>
           </div>
 

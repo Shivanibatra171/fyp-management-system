@@ -9,8 +9,12 @@ const getAiServiceUrl = () => {
 const STOPWORDS = new Set([
   'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'for', 'from', 'has', 'he',
   'in', 'is', 'it', 'its', 'of', 'on', 'that', 'the', 'to', 'was', 'were',
-  'will', 'with', 'using', 'based', 'via', 'system', 'project', 'an', 'our',
-  'this', 'these', 'those', 'such', 'into', 'over', 'after', 'all', 'any'
+  'will', 'with', 'using', 'based', 'via', 'system', 'project', 'our',
+  'this', 'these', 'those', 'such', 'into', 'over', 'after', 'all', 'any',
+  'can', 'also', 'more', 'their', 'they', 'when', 'where', 'which', 'through',
+  'help', 'helps', 'make', 'makes', 'provide', 'provides', 'designed', 'develops',
+  'proposed', 'platform', 'application', 'users', 'user', 'different', 'improve',
+  'allows', 'allow', 'main', 'objective', 'aims', 'various', 'support', 'supports'
 ]);
 
 function tokenize(text) {
@@ -22,37 +26,100 @@ function tokenize(text) {
     .filter((w) => w.length > 2 && !STOPWORDS.has(w));
 }
 
-function computeFallbackSimilarity(queryTitle, queryAbstract, pastProjects, threshold = 70.0) {
-  const queryTokens = [...tokenize(queryTitle), ...tokenize(queryAbstract)];
-  const queryTf = {};
-  for (const t of queryTokens) {
-    queryTf[t] = (queryTf[t] || 0) + 1;
+function getBigrams(tokens) {
+  const bigrams = [];
+  for (let i = 0; i < tokens.length - 1; i++) {
+    bigrams.push(`${tokens[i]}_${tokens[i + 1]}`);
   }
+  return bigrams;
+}
 
+/**
+ * Enhanced TF-IDF + Bigram + Keyword-Overlap Semantic NLP Engine.
+ * Evaluates Title (3x weight), Keywords/Technologies (2x weight), and Abstract (1x weight)
+ * across all archived FYP projects.
+ */
+function computeFallbackSimilarity(queryTitle, queryAbstract, pastProjects, threshold = 70.0) {
+  const queryTitleTokens = tokenize(queryTitle);
+  const queryAbstractTokens = tokenize(queryAbstract);
+  const queryTokens = [
+    ...queryTitleTokens,
+    ...queryTitleTokens,
+    ...queryTitleTokens,
+    ...queryAbstractTokens,
+    ...getBigrams([...queryTitleTokens, ...queryAbstractTokens]),
+  ];
+  const queryTokenSet = new Set([...queryTitleTokens, ...queryAbstractTokens]);
+
+  // 1. Build document token bags & document frequency (DF) for TF-IDF
+  const docCount = pastProjects.length || 1;
+  const df = {};
+  const docsTokens = pastProjects.map((proj) => {
+    const titleToks = tokenize(proj.title);
+    const abstractToks = tokenize(proj.abstract);
+    const techToks = tokenize((proj.technologies || []).join(' '));
+    const catToks = tokenize(`${proj.domain || ''} ${(proj.categories || []).join(' ')}`);
+
+    const weightedTokens = [
+      ...titleToks,
+      ...titleToks,
+      ...titleToks,
+      ...techToks,
+      ...techToks,
+      ...catToks,
+      ...abstractToks,
+      ...getBigrams([...titleToks, ...abstractToks]),
+    ];
+
+    const uniqueTerms = new Set(weightedTokens);
+    for (const term of uniqueTerms) {
+      df[term] = (df[term] || 0) + 1;
+    }
+
+    return {
+      proj,
+      weightedTokens,
+      rawTokenSet: new Set([...titleToks, ...abstractToks, ...techToks]),
+    };
+  });
+
+  // Helper to compute IDF weight
+  const idf = (term) => {
+    const docFreq = df[term] || 0;
+    return Math.log((docCount + 1) / (docFreq + 1)) + 1;
+  };
+
+  // 2. Build weighted TF-IDF vector for query
+  const queryVec = {};
+  for (const t of queryTokens) {
+    queryVec[t] = (queryVec[t] || 0) + 1;
+  }
+  for (const t of Object.keys(queryVec)) {
+    queryVec[t] = (1 + Math.log(queryVec[t])) * idf(t);
+  }
   const queryNorm = Math.sqrt(
-    Object.values(queryTf).reduce((sum, val) => sum + val * val, 0)
+    Object.values(queryVec).reduce((sum, val) => sum + val * val, 0)
   );
 
-  const scoredMatches = pastProjects.map((proj) => {
-    // Title words carry 2x weight for importance
-    const titleTokens = tokenize(proj.title);
-    const abstractTokens = tokenize(proj.abstract);
-    const projTokens = [...titleTokens, ...titleTokens, ...abstractTokens];
-
-    const projTf = {};
-    for (const t of projTokens) {
-      projTf[t] = (projTf[t] || 0) + 1;
+  // 3. Score every project in the corpus
+  const scoredMatches = docsTokens.map(({ proj, weightedTokens, rawTokenSet }) => {
+    const projVec = {};
+    for (const t of weightedTokens) {
+      projVec[t] = (projVec[t] || 0) + 1;
+    }
+    for (const t of Object.keys(projVec)) {
+      projVec[t] = (1 + Math.log(projVec[t])) * idf(t);
     }
 
     let dotProduct = 0;
-    for (const [term, freq] of Object.entries(queryTf)) {
-      if (projTf[term]) {
-        dotProduct += freq * projTf[term];
+    for (const [term, weight] of Object.entries(queryVec)) {
+      if (projVec[term]) {
+        dotProduct += weight * projVec[term];
       }
     }
 
     const projNorm = Math.sqrt(
-      Object.values(projTf).reduce((sum, val) => sum + val * val, 0)
+      Object.values(projVec).reduce((sum, val) => sum + val * val, 0)
     );
 
     let cosine = 0;
@@ -60,14 +127,37 @@ function computeFallbackSimilarity(queryTitle, queryAbstract, pastProjects, thre
       cosine = dotProduct / (queryNorm * projNorm);
     }
 
-    // Convert cosine score to realistic similarity percentage (0-100)
-    const similarityPercentage = Math.min(100, Math.round(cosine * 100 * 100) / 100);
+    // Check matched keywords & overlap
+    const matchedTerms = [];
+    for (const qt of queryTokenSet) {
+      if (rawTokenSet.has(qt) && !matchedTerms.includes(qt)) {
+        matchedTerms.push(qt);
+      }
+    }
+
+    const matchedKeywords = (proj.technologies || []).filter((kw) => {
+      const kwToks = tokenize(kw);
+      return kwToks.some((kt) => queryTokenSet.has(kt));
+    });
+
+    // Calibrated semantic percentage: scale cosine nicely while keeping exact match ~100%
+    const keywordBonus = queryTokenSet.size > 0
+      ? Math.min(0.18, (matchedKeywords.length / Math.max(3, (proj.technologies || []).length)) * 0.25)
+      : 0;
+    const rawScore = Math.min(1, cosine * 1.15 + keywordBonus);
+    const similarityPercentage = Math.min(100, Math.round(rawScore * 100 * 100) / 100);
 
     return {
       id: proj._id ? proj._id.toString() : '',
       title: proj.title,
+      abstract: proj.abstract,
       year: proj.year,
       domain: proj.domain,
+      categories: proj.categories || [],
+      technologies: proj.technologies || [],
+      supervisorName: proj.supervisorName || 'Faculty Supervisor',
+      matched_keywords: matchedKeywords.slice(0, 6),
+      matched_terms: matchedTerms.slice(0, 8),
       similarity_score: similarityPercentage,
       similarity_percentage: similarityPercentage,
     };
@@ -75,7 +165,7 @@ function computeFallbackSimilarity(queryTitle, queryAbstract, pastProjects, thre
 
   scoredMatches.sort((a, b) => b.similarity_percentage - a.similarity_percentage);
 
-  const topMatches = scoredMatches.slice(0, 5);
+  const topMatches = scoredMatches.slice(0, 8);
   const maxSimilarity = topMatches.length > 0 ? topMatches[0].similarity_percentage : 0.0;
   const hasWarning = maxSimilarity >= threshold;
 
@@ -83,11 +173,13 @@ function computeFallbackSimilarity(queryTitle, queryAbstract, pastProjects, thre
     max_similarity: maxSimilarity,
     has_warning: hasWarning,
     warning_message: hasWarning
-      ? `High semantic similarity (${maxSimilarity}%) detected with previously submitted FYPs.`
-      : 'Similarity within acceptable threshold.',
+      ? `High semantic similarity (${maxSimilarity}%) detected with previously submitted FYPs (${topMatches[0]?.title}).`
+      : maxSimilarity >= 40
+      ? `Moderate overlap (${maxSimilarity}%) found with "${topMatches[0]?.title}". Review top matches before submitting.`
+      : 'Similarity within acceptable threshold. Topic looks original!',
     top_matches: topMatches,
     total_compared: pastProjects.length,
-    engine: 'embedded-semantic-nlp-v1',
+    engine: 'embedded-tfidf-semantic-nlp-v2',
   };
 }
 
@@ -101,7 +193,7 @@ function computeFallbackSimilarity(queryTitle, queryAbstract, pastProjects, thre
 const checkProposalSimilarity = async (title, abstract) => {
   // 1. Fetch all past FYP records from database
   const pastProjects = await PreviousFYP.find({}).select(
-    '_id title abstract year domain technologies'
+    '_id title abstract year domain categories technologies supervisorName'
   );
 
   if (!pastProjects || pastProjects.length === 0) {
@@ -140,12 +232,12 @@ const checkProposalSimilarity = async (title, abstract) => {
       return response.data;
     } catch (error) {
       console.warn(
-        `[AI Service Notice] External microservice not available (${error.message}). Using embedded semantic NLP engine.`
+        `[AI Service Notice] External microservice not available (${error.message}). Using embedded TF-IDF semantic NLP engine.`
       );
     }
   }
 
-  // 3. Robust Embedded Semantic NLP Engine (runs locally & in cloud with 0ms latency and 0 extra MB)
+  // 3. Robust Embedded TF-IDF Semantic NLP Engine (runs locally & in cloud with 0ms latency and 0 extra MB)
   return computeFallbackSimilarity(title, abstract, pastProjects, 70.0);
 };
 

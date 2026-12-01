@@ -31,6 +31,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           { to: '/student/project-status', label: 'My Project Status', icon: FolderKanban },
           { to: '/student/previous-fyps', label: 'Search Archives', icon: Search },
           { to: '/student/documents', label: 'Upload Deliverables', icon: UploadCloud },
+          { to: '/student/ai-similarity', label: 'AI Similarity Detection', icon: Cpu },
         ];
       case 'supervisor':
         return [
@@ -123,7 +124,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             </span>
           </div>
           <p className="text-[11px] text-emerald-100/80 leading-relaxed font-normal">
-            all-MiniLM-L6-v2 active on port 8000. Real-time duplicate screening against 84+ historical FYPs.
+            Semantic NLP Engine active. Real-time duplicate screening against 87+ historical FYPs.
           </p>
         </div>
       </aside>

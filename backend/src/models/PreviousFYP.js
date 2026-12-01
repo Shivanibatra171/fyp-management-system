@@ -19,6 +19,12 @@ const PreviousFYPSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    categories: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
     year: {
       type: Number,
       required: [true, 'Please provide completion year'],

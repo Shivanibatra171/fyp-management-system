@@ -305,11 +305,19 @@ const ManageProjects = () => {
               className="px-3 py-2 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-xs font-semibold text-[#0B3F32] focus:outline-none focus:ring-2 focus:ring-[#176B55]"
             >
               <option value="">All Domains</option>
-              <option value="Artificial Intelligence">AI & Deep Learning</option>
+              <option value="Artificial Intelligence">Artificial Intelligence</option>
               <option value="Computer Vision">Computer Vision</option>
-              <option value="Web">Web & Cloud</option>
-              <option value="IoT">IoT & Hardware</option>
+              <option value="Web Application">Web & Cloud Application</option>
+              <option value="Mobile Application">Mobile Application</option>
+              <option value="IoT">IoT & Embedded Systems</option>
               <option value="Cybersecurity">Cybersecurity</option>
+              <option value="Blockchain">Blockchain</option>
+              <option value="Healthcare">Healthcare & Medical</option>
+              <option value="FinTech">FinTech & Finance</option>
+              <option value="Data Analysis">Data Analysis</option>
+              <option value="E-Commerce">E-Commerce</option>
+              <option value="Education">Education</option>
+              <option value="Agriculture">Agriculture</option>
             </select>
           </div>
         }
