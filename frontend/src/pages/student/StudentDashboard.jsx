@@ -16,70 +16,103 @@ import {
   Calendar,
   BarChart3,
   ShieldCheck,
-  Award,
+  Loader2,
 } from 'lucide-react';
 
 const StudentDashboard = () => {
   const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'roadmap' | 'consultations'
   const [data, setData] = useState({
     proposal: null,
     project: null,
     assignedSupervisor: null,
     feedback: [],
+    progressUpdates: [],
+    documents: [],
   });
 
   useEffect(() => {
     const fetchWorkspace = async () => {
       try {
+        setLoading(true);
         const res = await api.get('/student/my-project');
         if (res.data?.success) {
           setData({
-            proposal: res.data.proposal,
-            project: res.data.project,
-            assignedSupervisor: res.data.studentProfile?.assignedSupervisor || res.data.assignedSupervisor,
+            proposal: res.data.proposal || null,
+            project: res.data.project || null,
+            assignedSupervisor: res.data.studentProfile?.assignedSupervisor || res.data.assignedSupervisor || null,
             feedback: res.data.feedback || [],
+            progressUpdates: res.data.progressUpdates || [],
+            documents: res.data.documents || [],
           });
         }
       } catch (err) {
         console.warn('Could not fetch student workspace:', err.message);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchWorkspace();
   }, []);
 
+  const hasProposal = Boolean(data.proposal);
+  const hasProject = Boolean(data.project);
+
   const supervisorName =
     data.project?.supervisor?.name ||
     data.proposal?.supervisor?.name ||
     data.assignedSupervisor?.name ||
-    'Dr. Khursheed Ahmed';
+    'Not Assigned';
 
-  const proposalStatus = data.proposal?.status
+  const proposalStatus = hasProposal
     ? data.proposal.status.replace('_', ' ').toUpperCase()
-    : 'PENDING';
+    : 'NOT SUBMITTED';
 
-  const projectTitle =
-    data.project?.title ||
-    data.proposal?.title ||
-    'AI Automated Defect Inspection for Manufacturing Assembly Lines';
+  const projectTitle = data.project?.title || data.proposal?.title || null;
+  const projectDomain = data.project?.domain || data.proposal?.domain || null;
 
-  const projectDomain =
-    data.project?.domain ||
-    data.proposal?.domain ||
-    'Computer System Engineering';
-
-  const progressPercentage = data.project?.status === 'completed'
+  // Dynamic milestone percentages — strictly 0% for brand-new accounts with no proposal/project
+  const step1Pct = !hasProposal
+    ? 0
+    : data.proposal.status === 'approved'
     ? 100
-    : data.project?.currentMilestone === 'final_thesis'
-    ? 85
-    : data.project?.currentMilestone === 'mid_evaluation'
-    ? 65
-    : data.project
-    ? 40
-    : 20;
+    : data.proposal.status === 'rejected'
+    ? 0
+    : 50;
+
+  const milestoneKey = data.project?.currentMilestone || '';
+  const projStatus = data.project?.status || '';
+
+  const step2Pct = !hasProject
+    ? 0
+    : ['mid_evaluation', 'final_thesis', 'completed'].includes(milestoneKey) || projStatus === 'completed'
+    ? 100
+    : 50;
+
+  const step3Pct = !hasProject
+    ? 0
+    : ['final_thesis', 'completed'].includes(milestoneKey) || projStatus === 'completed'
+    ? 100
+    : milestoneKey === 'mid_evaluation' || projStatus === 'mid_evaluation'
+    ? 60
+    : 0;
+
+  const step4Pct = !hasProject
+    ? 0
+    : projStatus === 'completed' || milestoneKey === 'completed'
+    ? 100
+    : milestoneKey === 'final_thesis' || projStatus === 'final_evaluation'
+    ? 50
+    : 0;
+
+  const progressPercentage = !hasProposal && !hasProject
+    ? 0
+    : Math.round((step1Pct + step2Pct + step3Pct + step4Pct) / 4);
 
   const feedbackList = data.feedback && data.feedback.length > 0 ? data.feedback : [];
+  const remarksCount = feedbackList.length || (data.proposal?.supervisorRemarks ? 1 : 0);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
@@ -94,7 +127,7 @@ const StudentDashboard = () => {
             </span>
           </h1>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">
-            Candidate: <strong className="text-gray-900">{user?.name || 'Ali Ahmed'}</strong> ({user?.studentId || 'CSE-2023-01'}) — Track proposal approval, milestone progress, and supervisor feedback.
+            Candidate: <strong className="text-gray-900">{user?.name || 'Student'}</strong> ({user?.studentId || user?.department || 'Computer Science'}) — Track proposal approval, milestone progress, and supervisor feedback.
           </p>
         </div>
 
@@ -105,7 +138,7 @@ const StudentDashboard = () => {
             className="px-4 py-2.5 rounded-xl bg-[#176B55] hover:bg-[#0B3F32] text-white font-bold text-xs flex items-center gap-2 transition shadow-md shadow-emerald-950/20 active:scale-[0.99] cursor-pointer"
           >
             <FileText className="w-4 h-4" />
-            <span>Submit Proposal</span>
+            <span>{hasProposal ? 'View Proposal' : 'Submit Proposal'}</span>
           </Link>
 
           <Link
@@ -161,11 +194,11 @@ const StudentDashboard = () => {
               </div>
               <div className="my-2">
                 <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                  {proposalStatus}
+                  {loading ? '...' : proposalStatus}
                 </div>
               </div>
               <div className="text-[11px] font-medium text-emerald-300 flex items-center gap-1">
-                <span>Reviewed by Faculty Supervisor</span>
+                <span>{hasProposal ? 'Reviewed by Faculty Supervisor' : 'Submit your FYP proposal to begin'}</span>
               </div>
             </div>
 
@@ -181,11 +214,11 @@ const StudentDashboard = () => {
               </div>
               <div className="my-2">
                 <div className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
-                  {progressPercentage}%
+                  {loading ? '...' : `${progressPercentage}%`}
                 </div>
               </div>
               <div className="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
-                <span>On track for Midterm Defense</span>
+                <span>{progressPercentage === 0 ? 'No active milestones started yet' : 'On track for next milestone'}</span>
               </div>
             </div>
 
@@ -201,11 +234,11 @@ const StudentDashboard = () => {
               </div>
               <div className="my-2">
                 <div className="text-lg sm:text-xl font-black text-gray-900 tracking-tight truncate" title={supervisorName}>
-                  {supervisorName}
+                  {loading ? '...' : supervisorName}
                 </div>
               </div>
               <div className="text-[11px] font-medium text-gray-500">
-                Faculty Advisory & Evaluation
+                {supervisorName === 'Not Assigned' ? 'Assigned upon proposal submission' : 'Faculty Advisory & Evaluation'}
               </div>
             </div>
 
@@ -221,7 +254,7 @@ const StudentDashboard = () => {
               </div>
               <div className="my-2">
                 <div className="text-3xl sm:text-4xl font-black text-[#176B55] tracking-tight">
-                  {feedbackList.length || (data.proposal?.supervisorRemarks ? 1 : 0)}
+                  {loading ? '...' : remarksCount}
                 </div>
               </div>
               <div className="text-[11px] font-medium text-gray-500">
@@ -237,117 +270,157 @@ const StudentDashboard = () => {
             {/* Left 2 Columns: Active Project Card & Supervisor Remarks */}
             <div className="lg:col-span-2 space-y-5">
               
-              {/* Active Project Summary Card */}
-              <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-gray-100">
-                  <div>
-                    <span className="text-[11px] font-bold text-[#176B55] uppercase tracking-wider bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                      Active Registered Project
-                    </span>
-                    <h2 className="text-lg sm:text-xl font-black text-gray-900 mt-2">
-                      {projectTitle}
-                    </h2>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Domain: <strong className="text-gray-700">{projectDomain}</strong> • Supervised by <strong className="text-gray-700">{supervisorName}</strong>
-                    </p>
-                  </div>
-
-                  <Link
-                    to="/student/project-status"
-                    className="self-start sm:self-center px-3.5 py-2 rounded-xl bg-[#176B55] hover:bg-[#0B3F32] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
-                  >
-                    <span>View Status</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+              {loading ? (
+                <div className="bg-white border border-gray-200 rounded-2xl p-12 flex items-center justify-center">
+                  <Loader2 className="w-8 h-8 animate-spin text-[#176B55]" />
                 </div>
+              ) : !hasProposal && !hasProject ? (
+                /* Empty State for Brand-New Student Account (0% state matching My Project Status) */
+                <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-xs space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#176B55] shrink-0">
+                        <FolderKanban className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-black text-gray-900">No Active Project Registered Yet</h2>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Submit your FYP proposal to start milestone tracking, supervisor review, and progress logging.
+                        </p>
+                      </div>
+                    </div>
 
-                {/* Milestone Stepper Progress */}
-                <div className="space-y-3 pt-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-gray-700 uppercase tracking-wide">
-                      Milestone Roadmap Completion
-                    </span>
-                    <span className="text-xs font-bold text-[#176B55]">
-                      {progressPercentage}% Complete
-                    </span>
+                    <Link
+                      to="/student/proposal"
+                      className="px-4 py-2.5 rounded-xl bg-[#176B55] hover:bg-[#0B3F32] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0"
+                    >
+                      <span>Submit Proposal Now</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
 
+                  {/* 0% Milestone Stepper */}
                   <div className="space-y-3">
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-gray-800 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>1. Proposal Submission & Originality Review</span>
-                        </span>
-                        <span className="font-bold text-emerald-700">100%</span>
-                      </div>
-                      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#176B55] rounded-full w-full" />
-                      </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Milestone Roadmap Completion
+                      </span>
+                      <span className="text-xs font-bold text-gray-500">0% Complete</span>
                     </div>
 
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-gray-800 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>2. SRS Document & System Architecture</span>
-                        </span>
-                        <span className="font-bold text-emerald-700">100%</span>
-                      </div>
-                      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#176B55] rounded-full w-full" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-gray-800 flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#176B55]" />
-                          <span>3. Midterm Prototype Demonstration (In Progress)</span>
-                        </span>
-                        <span className="font-bold text-[#176B55]">60%</span>
-                      </div>
-                      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#176B55] rounded-full w-3/5" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-gray-500 flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-gray-400" />
-                          <span>4. Final Documentation & Defense</span>
-                        </span>
-                        <span className="font-bold text-gray-400">0%</span>
-                      </div>
-                      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#176B55] rounded-full w-0" />
-                      </div>
+                    <div className="space-y-3">
+                      {[
+                        '1. Proposal Submission & Originality Review',
+                        '2. SRS Document & System Architecture',
+                        '3. Midterm Prototype Demonstration',
+                        '4. Final Documentation & Defense',
+                      ].map((stepLabel) => (
+                        <div key={stepLabel} className="space-y-1">
+                          <div className="flex justify-between text-xs">
+                            <span className="font-semibold text-gray-500 flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-gray-400" />
+                              <span>{stepLabel}</span>
+                            </span>
+                            <span className="font-bold text-gray-400">0%</span>
+                          </div>
+                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-[#176B55] rounded-full w-0" />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
+              ) : (
+                /* Active Project Summary Card when Student has submitted a proposal/project */
+                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-gray-100">
+                    <div>
+                      <span className="text-[11px] font-bold text-[#176B55] uppercase tracking-wider bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        {hasProject ? 'Active Registered Project' : `Proposal • ${proposalStatus}`}
+                      </span>
+                      <h2 className="text-lg sm:text-xl font-black text-gray-900 mt-2">
+                        {projectTitle}
+                      </h2>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Domain: <strong className="text-gray-700">{projectDomain}</strong> • Supervised by <strong className="text-gray-700">{supervisorName}</strong>
+                      </p>
+                    </div>
 
-                <div className="pt-3 flex flex-wrap gap-2.5">
-                  <Link
-                    to="/student/project-status"
-                    className="px-4 py-2 rounded-xl bg-[#0B3F32] hover:bg-[#07281f] text-white text-xs font-bold transition shadow-xs"
-                  >
-                    Milestone Details
-                  </Link>
-                  <Link
-                    to="/student/proposal"
-                    className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0B3F32] border border-emerald-200 text-xs font-bold transition"
-                  >
-                    Submit / View Proposal
-                  </Link>
-                  <Link
-                    to="/student/documents"
-                    className="px-4 py-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 text-xs font-bold transition"
-                  >
-                    Upload Deliverables
-                  </Link>
+                    <Link
+                      to="/student/project-status"
+                      className="self-start sm:self-center px-3.5 py-2 rounded-xl bg-[#176B55] hover:bg-[#0B3F32] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+                    >
+                      <span>View Status</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+
+                  {/* Milestone Stepper Progress */}
+                  <div className="space-y-3 pt-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                        Milestone Roadmap Completion
+                      </span>
+                      <span className="text-xs font-bold text-[#176B55]">
+                        {progressPercentage}% Complete
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      {[
+                        { label: '1. Proposal Submission & Originality Review', pct: step1Pct },
+                        { label: '2. SRS Document & System Architecture', pct: step2Pct },
+                        { label: '3. Midterm Prototype Demonstration', pct: step3Pct },
+                        { label: '4. Final Documentation & Defense', pct: step4Pct },
+                      ].map((step) => (
+                        <div key={step.label} className="space-y-1">
+                          <div className="flex justify-between text-xs">
+                            <span className={`font-semibold flex items-center gap-1.5 ${step.pct > 0 ? 'text-gray-800' : 'text-gray-500'}`}>
+                              {step.pct === 100 ? (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Clock className={`w-3.5 h-3.5 ${step.pct > 0 ? 'text-[#176B55]' : 'text-gray-400'}`} />
+                              )}
+                              <span>{step.label}</span>
+                            </span>
+                            <span className={`font-bold ${step.pct > 0 ? 'text-[#176B55]' : 'text-gray-400'}`}>
+                              {step.pct}%
+                            </span>
+                          </div>
+                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[#176B55] rounded-full transition-all"
+                              style={{ width: `${step.pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 flex flex-wrap gap-2.5">
+                    <Link
+                      to="/student/project-status"
+                      className="px-4 py-2 rounded-xl bg-[#0B3F32] hover:bg-[#07281f] text-white text-xs font-bold transition shadow-xs"
+                    >
+                      Milestone Details
+                    </Link>
+                    <Link
+                      to="/student/proposal"
+                      className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0B3F32] border border-emerald-200 text-xs font-bold transition"
+                    >
+                      View Proposal
+                    </Link>
+                    <Link
+                      to="/student/documents"
+                      className="px-4 py-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 text-xs font-bold transition"
+                    >
+                      Upload Deliverables
+                    </Link>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Live Supervisor Feedback & Remarks Card */}
               <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
@@ -357,7 +430,7 @@ const StudentDashboard = () => {
                     <span>Supervisor Feedback & Remarks</span>
                   </h3>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#0B3F32]">
-                    {feedbackList.length > 0 ? `${feedbackList.length} Notes` : 'Latest Updates'}
+                    {remarksCount > 0 ? `${remarksCount} Notes` : 'No Notes Yet'}
                   </span>
                 </div>
 
@@ -412,13 +485,17 @@ const StudentDashboard = () => {
                   </div>
 
                   <p className="text-xs text-emerald-100/90 leading-relaxed">
-                    Your proposal originality and academic scope are reviewed confidentially by your assigned supervisor (<strong className="text-white">{supervisorName}</strong>).
+                    {hasProposal
+                      ? <>Your proposal originality and academic scope are reviewed confidentially by your assigned supervisor (<strong className="text-white">{supervisorName}</strong>).</>
+                      : 'Submit your FYP proposal first so your supervisor can evaluate your topic originality and guide your project milestones.'}
                   </p>
 
                   <div className="p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-700/60 space-y-1.5 text-xs">
                     <div className="font-bold text-emerald-200">Next Required Action</div>
                     <p className="text-emerald-100/90 text-[11px] leading-relaxed">
-                      Check the Supervisor Feedback section regularly for topic modification requests or approval confirmation before uploading deliverables.
+                      {hasProposal
+                        ? 'Check the Supervisor Feedback section regularly for topic modification requests or approval confirmation before uploading deliverables.'
+                        : 'Go to Submit Proposal, choose your research domain and preferred supervisor, and submit your abstract.'}
                     </p>
                   </div>
                 </div>
@@ -426,10 +503,10 @@ const StudentDashboard = () => {
                 <div className="pt-3 border-t border-emerald-700/60 flex items-center justify-between text-[11px] text-emerald-200 relative z-10">
                   <span>Supervisor: <strong>{supervisorName}</strong></span>
                   <Link
-                    to="/student/project-status"
+                    to={hasProposal ? '/student/project-status' : '/student/proposal'}
                     className="text-white hover:text-emerald-200 font-bold underline underline-offset-2 flex items-center gap-1"
                   >
-                    <span>Project Details</span>
+                    <span>{hasProposal ? 'Project Details' : 'Submit Proposal'}</span>
                     <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -440,10 +517,10 @@ const StudentDashboard = () => {
                 <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                   <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-[#176B55]" />
-                    <span>Key Milestone Deadlines</span>
+                    <span>Department Schedule</span>
                   </h3>
                   <span className="text-[10px] font-bold text-[#176B55] bg-emerald-50 px-2 py-0.5 rounded-full">
-                    2 Scheduled
+                    Fall 2026
                   </span>
                 </div>
 
@@ -512,30 +589,30 @@ const StudentDashboard = () => {
               {
                 title: 'Milestone 1: Proposal & Defense',
                 weight: '15% Grade',
-                status: 'Submitted & Under Review',
+                status: !hasProposal ? 'Not Started (0%)' : `${step1Pct}% • ${proposalStatus}`,
                 desc: 'Problem statement, literature review, proposed methodology, and supervisor review.',
-                color: 'bg-emerald-50 border-emerald-200 text-[#0B3F32]',
+                color: step1Pct > 0 ? 'bg-emerald-50 border-emerald-200 text-[#0B3F32]' : 'bg-gray-50 border-gray-200 text-gray-700',
               },
               {
                 title: 'Milestone 2: SRS & System Architecture',
                 weight: '25% Grade',
-                status: 'Upcoming Milestone',
+                status: step2Pct > 0 ? `${step2Pct}% • Active` : 'Not Started (0%)',
                 desc: 'Detailed requirements specification, system architecture diagrams, database schema, and test cases.',
-                color: 'bg-emerald-50 border-emerald-200 text-[#0B3F32]',
+                color: step2Pct > 0 ? 'bg-emerald-50 border-emerald-200 text-[#0B3F32]' : 'bg-gray-50 border-gray-200 text-gray-700',
               },
               {
                 title: 'Milestone 3: Midterm Working Prototype',
                 weight: '30% Grade',
-                status: 'Scheduled (Nov 20)',
+                status: step3Pct > 0 ? `${step3Pct}% • Active` : 'Not Started (0%)',
                 desc: 'Working proof-of-concept, core feature demonstration, and supervisor evaluation session.',
-                color: 'bg-blue-50 border-blue-200 text-blue-800',
+                color: step3Pct > 0 ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-gray-50 border-gray-200 text-gray-700',
               },
               {
                 title: 'Milestone 4: Final Thesis & Defense',
                 weight: '30% Grade',
-                status: 'Scheduled (Dec 15)',
+                status: step4Pct > 0 ? `${step4Pct}% • Active` : 'Not Started (0%)',
                 desc: 'Complete project report, video presentation, external defense panel evaluation, and code repository archive.',
-                color: 'bg-gray-50 border-gray-200 text-gray-700',
+                color: step4Pct === 100 ? 'bg-emerald-50 border-emerald-200 text-[#0B3F32]' : 'bg-gray-50 border-gray-200 text-gray-700',
               },
             ].map((m, idx) => (
               <div key={idx} className={`p-5 rounded-2xl border ${m.color} space-y-2`}>
@@ -559,28 +636,25 @@ const StudentDashboard = () => {
       {activeTab === 'consultations' && (
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs space-y-4 animate-in fade-in">
           <div>
-            <h2 className="text-base font-black text-gray-900">Supervisor Meeting Log & Consultations</h2>
-            <p className="text-xs text-gray-500">Record of weekly advisory sessions with {supervisorName}</p>
+            <h2 className="text-base font-black text-gray-900">Supervisor Meeting Log & Weekly Progress</h2>
+            <p className="text-xs text-gray-500">Record of advisory sessions and weekly updates with {supervisorName}</p>
           </div>
           <div className="space-y-3 pt-2">
-            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1 text-xs">
-              <div className="flex justify-between font-bold text-gray-900">
-                <span>Week 6 Consultation — Model Optimization</span>
-                <span className="text-gray-500">Nov 12, 2026</span>
+            {data.progressUpdates && data.progressUpdates.length > 0 ? (
+              data.progressUpdates.map((upd) => (
+                <div key={upd._id} className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1 text-xs">
+                  <div className="flex justify-between font-bold text-gray-900">
+                    <span>Week {upd.weekNumber} — {upd.title}</span>
+                    <span className="text-gray-500">{new Date(upd.createdAt).toLocaleDateString()}</span>
+                  </div>
+                  <p className="text-gray-600">{upd.description}</p>
+                </div>
+              ))
+            ) : (
+              <div className="p-6 rounded-xl bg-gray-50 border border-dashed border-gray-200 text-center text-xs text-gray-500">
+                No weekly progress logs or consultation notes recorded yet.
               </div>
-              <p className="text-gray-600">
-                Discussed system architecture and evaluation metrics with supervisor. Agreed on target test dataset split.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1 text-xs">
-              <div className="flex justify-between font-bold text-gray-900">
-                <span>Week 4 Consultation — Proposal Scope Review</span>
-                <span className="text-gray-500">Oct 28, 2026</span>
-              </div>
-              <p className="text-gray-600">
-                Reviewed initial problem statement and confirmed milestones with supervisor.
-              </p>
-            </div>
+            )}
           </div>
         </div>
       )}

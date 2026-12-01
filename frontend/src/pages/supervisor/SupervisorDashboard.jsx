@@ -72,63 +72,14 @@ const SupervisorDashboard = () => {
         });
         const avg = progressValues.length > 0
           ? Math.round(progressValues.reduce((a, b) => a + b, 0) / progressValues.length)
-          : 62;
+          : 0;
 
         setStats({
-          assignedStudentsCount: students.length || 4,
-          pendingReviewsCount: pendingProposals.length || 1,
+          assignedStudentsCount: students.length,
+          pendingReviewsCount: pendingProposals.length,
           avgProgress: avg,
-          completedCount: completedProjects.length || 2,
-          studentsList: students.length > 0 ? students : [
-            {
-              _id: '1',
-              name: 'Ali Ahmed',
-              studentId: 'CSE-2023-01',
-              email: 'ali.ahmed@university.edu',
-              projectInfo: {
-                title: 'AI Automated Defect Inspection for Assembly Lines',
-                domain: 'Artificial Intelligence',
-                status: 'pending',
-                progress: 30,
-              },
-            },
-            {
-              _id: '2',
-              name: 'Bilal Khan',
-              studentId: 'CSE-2023-02',
-              email: 'bilal.khan@university.edu',
-              projectInfo: {
-                title: 'IoT-Based Industrial Predictive Motor Maintenance',
-                domain: 'IoT & Embedded',
-                status: 'in-progress',
-                progress: 65,
-              },
-            },
-            {
-              _id: '3',
-              name: 'Ayesha Malik',
-              studentId: 'CSE-2023-07',
-              email: 'ayesha.malik@university.edu',
-              projectInfo: {
-                title: 'Federated Learning Framework for Multi-Hospital Privacy',
-                domain: 'Machine Learning',
-                status: 'mid_evaluation',
-                progress: 50,
-              },
-            },
-            {
-              _id: '4',
-              name: 'Sarah Fatima',
-              studentId: 'CSE-2023-14',
-              email: 'sarah.f@university.edu',
-              projectInfo: {
-                title: 'Blockchain-Backed Academic Credential Verification Engine',
-                domain: 'Blockchain',
-                status: 'completed',
-                progress: 100,
-              },
-            },
-          ],
+          completedCount: completedProjects.length,
+          studentsList: students,
           proposalsList: proposals,
           projectsList: projects,
         });
@@ -512,7 +463,7 @@ const SupervisorDashboard = () => {
                       />
                       <path
                         className="text-[#176B55]"
-                        strokeDasharray="68, 100"
+                        strokeDasharray={`${stats.avgProgress}, 100`}
                         strokeWidth="3.5"
                         strokeLinecap="round"
                         stroke="currentColor"
@@ -521,8 +472,10 @@ const SupervisorDashboard = () => {
                       />
                     </svg>
                     <div className="absolute flex flex-col items-center">
-                      <span className="text-2xl font-black text-gray-900">68%</span>
-                      <span className="text-[9px] uppercase font-bold text-gray-400">On Track</span>
+                      <span className="text-2xl font-black text-gray-900">{stats.avgProgress}%</span>
+                      <span className="text-[9px] uppercase font-bold text-gray-400">
+                        {stats.avgProgress > 0 ? 'On Track' : 'No Active'}
+                      </span>
                     </div>
                   </div>
 
