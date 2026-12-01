@@ -6,7 +6,10 @@ const {
   Marks,
   ProgressUpdate,
   Document,
+  PreviousFYP,
+  SimilarityResult,
 } = require('../models');
+const { checkProposalSimilarity } = require('../services/aiService');
 
 // @desc    List all students assigned to this supervisor
 // @route   GET /api/supervisor/students
@@ -244,6 +247,15 @@ const giveFeedback = async (req, res, next) => {
       milestoneKey,
       feedbackType,
     });
+
+    // Also update proposal remarks (and status if requested) so student sees it prominently
+    if (proposalId) {
+      const updateObj = { supervisorRemarks: content.trim() };
+      if (req.body.status && ['pending', 'changes_requested', 'approved', 'rejected'].includes(req.body.status)) {
+        updateObj.status = req.body.status;
+      }
+      await Proposal.findByIdAndUpdate(proposalId, { $set: updateObj });
+    }
 
     const populated = await Feedback.findById(feedback._id).populate(
       'author',
@@ -546,6 +558,143 @@ const getSupervisorProgressUpdates = async (req, res, next) => {
   }
 };
 
+// @desc    Supervisor AI Similarity Overview (corpus stats + assigned student proposals with similarity matches)
+// @route   GET /api/supervisor/ai-similarity/overview
+// @access  Supervisor only
+const getAiSimilarityOverview = async (req, res, next) => {
+  try {
+    const [allPastFyps, proposals] = await Promise.all([
+      PreviousFYP.find({}).select('title domain categories year technologies supervisorName abstract').lean(),
+      Proposal.find({ $or: [{ supervisor: req.user._id }, { supervisor: null }] })
+        .populate('submittedBy', 'name email studentId department')
+        .populate('similarityResult')
+        .sort({ createdAt: -1 }),
+    ]);
+
+    const domainCountsMap = {};
+    for (const item of allPastFyps) {
+      const dom = item.domain || 'Other';
+      domainCountsMap[dom] = (domainCountsMap[dom] || 0) + 1;
+    }
+
+    const domainBreakdown = Object.entries(domainCountsMap)
+      .map(([domain, count]) => ({ domain, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Ensure every proposal has up-to-date similarity data against the 87 corpus (in parallel)
+    const enrichedProposals = await Promise.all(
+      proposals.map(async (prop) => {
+        let simData = prop.similarityResult;
+        if (!simData || !simData.topMatches || simData.topMatches.length === 0) {
+          const aiRes = await checkProposalSimilarity(prop.title, prop.abstract);
+          const mappedMatches = (aiRes.top_matches || []).map((m) => ({
+            previousFypId: m.id,
+            title: m.title,
+            year: m.year,
+            domain: m.domain,
+            similarityPercentage: m.similarity_percentage,
+          }));
+          simData = {
+            maxSimilarity: aiRes.max_similarity || 0,
+            hasWarning: aiRes.has_warning || false,
+            warningMessage: aiRes.warning_message || '',
+            topMatches: mappedMatches,
+          };
+          // Cache similarity result in background so subsequent visits are instant
+          SimilarityResult.create({
+            proposal: prop._id,
+            maxSimilarity: simData.maxSimilarity,
+            hasWarning: simData.hasWarning,
+            warningMessage: simData.warningMessage,
+            topMatches: mappedMatches,
+          })
+            .then((saved) =>
+              Proposal.findByIdAndUpdate(prop._id, {
+                similarityScore: simData.maxSimilarity,
+                similarityWarning: simData.hasWarning,
+                similarityResult: saved._id,
+              })
+            )
+            .catch(() => {});
+        }
+
+        const propFeedback = await Feedback.find({ proposal: prop._id })
+          .populate('author', 'name')
+          .sort({ createdAt: -1 })
+          .limit(3)
+          .lean();
+
+        return {
+          _id: prop._id,
+          title: prop.title,
+          abstract: prop.abstract,
+          domain: prop.domain,
+          status: prop.status,
+          submittedBy: prop.submittedBy,
+          supervisorRemarks: prop.supervisorRemarks,
+          createdAt: prop.createdAt,
+          similarityScore: simData.maxSimilarity ?? prop.similarityScore ?? 0,
+          similarityWarning: simData.hasWarning ?? prop.similarityWarning ?? false,
+          topMatches: simData.topMatches || [],
+          feedbackHistory: propFeedback,
+        };
+      })
+    );
+
+    res.status(200).json({
+      success: true,
+      corpusTotal: allPastFyps.length,
+      domainBreakdown,
+      proposals: enrichedProposals,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Supervisor on-demand AI similarity check for any title/abstract
+// @route   POST /api/supervisor/check-similarity
+// @access  Supervisor only
+const checkSupervisorSimilarity = async (req, res, next) => {
+  try {
+    const { title, abstract } = req.body;
+
+    if (!title || !abstract) {
+      return res.status(400).json({
+        success: false,
+        message: 'Both title and abstract are required to run AI similarity check.',
+      });
+    }
+
+    const aiResult = await checkProposalSimilarity(title, abstract);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        maxSimilarity: aiResult.max_similarity || 0,
+        hasWarning: aiResult.has_warning || false,
+        warningMessage: aiResult.warning_message || '',
+        engine: aiResult.engine || 'embedded-tfidf-semantic-nlp-v2',
+        topMatches: (aiResult.top_matches || []).map((m) => ({
+          id: m.id,
+          title: m.title,
+          abstract: m.abstract,
+          year: m.year,
+          domain: m.domain,
+          categories: m.categories || [],
+          technologies: m.technologies || [],
+          supervisorName: m.supervisorName || 'Faculty Supervisor',
+          matchedKeywords: m.matched_keywords || [],
+          similarityPercentage: m.similarity_percentage,
+        })),
+        totalCompared: aiResult.total_compared || 0,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAssignedStudents,
   getAssignedProposals,
@@ -558,4 +707,6 @@ module.exports = {
   assignMarks,
   getProjectMarks,
   getAssignedProjects,
+  getAiSimilarityOverview,
+  checkSupervisorSimilarity,
 };

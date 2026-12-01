@@ -17,12 +17,12 @@ const ProposalSubmission = lazy(() => import('./pages/student/ProposalSubmission
 const ProjectStatusPage = lazy(() => import('./pages/student/ProjectStatusPage'));
 const PreviousFypsSearch = lazy(() => import('./pages/student/PreviousFypsSearch'));
 const DocumentUpload = lazy(() => import('./pages/student/DocumentUpload'));
-const AiSimilarityDashboard = lazy(() => import('./pages/student/AiSimilarityDashboard'));
 
 // Supervisor Pages
 const SupervisorDashboard = lazy(() => import('./pages/supervisor/SupervisorDashboard'));
 const AssignedStudents = lazy(() => import('./pages/supervisor/AssignedStudents'));
 const ProposalReviews = lazy(() => import('./pages/supervisor/ProposalReviews'));
+const SupervisorAiSimilarityDashboard = lazy(() => import('./pages/supervisor/SupervisorAiSimilarityDashboard'));
 const ProgressTracking = lazy(() => import('./pages/supervisor/ProgressTracking'));
 const MilestoneGrading = lazy(() => import('./pages/supervisor/MilestoneGrading'));
 
@@ -89,7 +89,6 @@ function App() {
           <Route path="project-status" element={<ProjectStatusPage />} />
           <Route path="previous-fyps" element={<PreviousFypsSearch />} />
           <Route path="documents" element={<DocumentUpload />} />
-          <Route path="ai-similarity" element={<AiSimilarityDashboard />} />
         </Route>
 
         {/* Supervisor Portal */}
@@ -104,6 +103,7 @@ function App() {
           <Route index element={<SupervisorDashboard />} />
           <Route path="students" element={<AssignedStudents />} />
           <Route path="proposals" element={<ProposalReviews />} />
+          <Route path="ai-similarity" element={<SupervisorAiSimilarityDashboard />} />
           <Route path="progress" element={<ProgressTracking />} />
           <Route path="grading" element={<MilestoneGrading />} />
         </Route>

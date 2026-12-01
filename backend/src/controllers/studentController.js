@@ -139,28 +139,13 @@ const submitProposal = async (req, res, next) => {
     await proposal.save();
 
     const populatedProposal = await Proposal.findById(proposal._id)
+      .select('-similarityScore -similarityWarning -similarityResult')
       .populate('submittedBy', 'name email studentId department')
-      .populate('supervisor', 'name email designation department')
-      .populate('similarityResult');
-
-    const warningMsg = aiResult.has_warning
-      ? `High similarity detected (${aiResult.max_similarity}%). This proposal is similar to existing completed projects.`
-      : null;
+      .populate('supervisor', 'name email designation department');
 
     res.status(201).json({
       success: true,
-      message: aiResult.has_warning
-        ? `Proposal submitted with HIGH SIMILARITY WARNING (${aiResult.max_similarity}%).`
-        : 'Proposal submitted successfully and is pending supervisor review.',
-      hasWarning: aiResult.has_warning || false,
-      warning: warningMsg,
-      similarityReport: {
-        maxSimilarity: aiResult.max_similarity || 0,
-        hasWarning: aiResult.has_warning || false,
-        warningMessage: aiResult.warning_message,
-        topMatches: aiResult.top_matches || [],
-        totalCompared: aiResult.total_compared || 0,
-      },
+      message: 'Proposal submitted successfully and sent to your supervisor for originality review.',
       proposal: populatedProposal,
     });
   } catch (error) {
@@ -181,13 +166,13 @@ const getMyProjectStatus = async (req, res, next) => {
       'name email designation department phone'
     );
 
-    // 2. Find student's proposal(s)
+    // 2. Find student's proposal(s) - strip internal similarity fields so other students' projects do not leak
     const proposals = await Proposal.find({
       $or: [{ submittedBy: studentId }, { 'groupMembers.user': studentId }],
     })
+      .select('-similarityScore -similarityWarning -similarityResult')
       .populate('supervisor', 'name email designation department phone')
       .populate('submittedBy', 'name email studentId department')
-      .populate('similarityResult')
       .sort({ createdAt: -1 });
 
     const activeProposal = proposals[0] || null;

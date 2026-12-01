@@ -31,13 +31,13 @@ const Sidebar = ({ isOpen, onClose }) => {
           { to: '/student/project-status', label: 'My Project Status', icon: FolderKanban },
           { to: '/student/previous-fyps', label: 'Search Archives', icon: Search },
           { to: '/student/documents', label: 'Upload Deliverables', icon: UploadCloud },
-          { to: '/student/ai-similarity', label: 'AI Similarity Detection', icon: Cpu },
         ];
       case 'supervisor':
         return [
           { to: '/supervisor', label: 'Overview Dashboard', icon: LayoutDashboard, end: true },
           { to: '/supervisor/students', label: 'Assigned Students', icon: Users },
           { to: '/supervisor/proposals', label: 'Proposal Reviews', icon: FileCheck },
+          { to: '/supervisor/ai-similarity', label: 'AI Similarity Detection', icon: Cpu },
           { to: '/supervisor/progress', label: 'Progress Tracking', icon: TrendingUp },
           { to: '/supervisor/grading', label: 'Marks & Evaluation', icon: Award },
         ];
@@ -111,21 +111,40 @@ const Sidebar = ({ isOpen, onClose }) => {
           </nav>
         </div>
 
-        {/* AI Engine Status Card matching Forest Green Theme in Video */}
+        {/* Bottom Workspace Status Card (AI Similarity Engine strictly visible only to Supervisor & Admin) */}
         <div className="p-4 m-3 rounded-2xl bg-gradient-to-br from-[#0d3b2e] to-[#07241c] text-white shadow-md shadow-emerald-950/20 relative overflow-hidden border border-emerald-800/40">
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
-              <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-              <span>AI Similarity Detection</span>
-            </div>
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-          </div>
-          <p className="text-[11px] text-emerald-100/80 leading-relaxed font-normal">
-            Semantic NLP Engine active. Real-time duplicate screening against 87+ historical FYPs.
-          </p>
+          {user?.role === 'student' ? (
+            <>
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Student FYP Portal</span>
+                </div>
+                <span className="flex h-2 w-2 relative">
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+              </div>
+              <p className="text-[11px] text-emerald-100/80 leading-relaxed font-normal">
+                Submit proposals, track defense milestones, and view supervisor review feedback.
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                  <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>AI Similarity Detection</span>
+                </div>
+                <span className="flex h-2 w-2 relative">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+              </div>
+              <p className="text-[11px] text-emerald-100/80 leading-relaxed font-normal">
+                Semantic NLP Engine active. Confidential duplicate screening across 87+ historical FYPs.
+              </p>
+            </>
+          )}
         </div>
       </aside>
     </>

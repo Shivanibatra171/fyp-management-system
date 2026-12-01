@@ -34,10 +34,6 @@ const ProposalSubmission = () => {
   const [existingProposal, setExistingProposal] = useState(null);
   const [checkingExisting, setCheckingExisting] = useState(true);
 
-  // AI Similarity state (Pre-check)
-  const [aiChecking, setAiChecking] = useState(false);
-  const [aiReport, setAiReport] = useState(null);
-
   // Submit state
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -75,47 +71,7 @@ const ProposalSubmission = () => {
     setError('');
   };
 
-  // 2. Pre-check AI similarity before final submit
-  const handleCheckSimilarity = async () => {
-    setError('');
-    if (!formData.title.trim() || formData.title.trim().length < 5) {
-      setError('Please enter a descriptive proposal title (at least 5 characters) to test AI similarity.');
-      toast.warning('Please enter a descriptive proposal title.');
-      return;
-    }
-
-    if (!formData.abstract.trim() || formData.abstract.trim().length < 20) {
-      setError('Please provide a substantive abstract (at least 20 characters) for accurate semantic comparison.');
-      toast.warning('Please write a detailed abstract before running the AI check.');
-      return;
-    }
-
-    try {
-      setAiChecking(true);
-      toast.info('Analyzing proposal with AI semantic engine...');
-      const res = await api.post('/student/proposals/check-similarity', {
-        title: formData.title.trim(),
-        abstract: formData.abstract.trim(),
-      });
-
-      if (res.data?.success) {
-        setAiReport(res.data.data);
-        if (res.data.data.hasWarning) {
-          toast.warning(`High similarity detected: ${res.data.data.maxSimilarity}% match with prior FYP archives.`);
-        } else {
-          toast.success(`AI Check Complete: Low similarity score (${res.data.data.maxSimilarity}%). Proposal is original!`);
-        }
-      }
-    } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'AI similarity check failed.';
-      setError(msg);
-      toast.error(msg);
-    } finally {
-      setAiChecking(false);
-    }
-  };
-
-  // 3. Final Submit
+  // Final Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -211,7 +167,6 @@ const ProposalSubmission = () => {
             <div className="pt-2 flex flex-wrap gap-4 text-xs font-medium text-[#64748b]">
               <div><strong className="text-[#0B3F32]">Domain:</strong> {existingProposal.domain}</div>
               <div><strong className="text-[#0B3F32]">Supervisor:</strong> {existingProposal.supervisor?.name || 'Dr. Khursheed'}</div>
-              <div><strong className="text-[#0B3F32]">AI Similarity:</strong> {existingProposal.similarityScore || 0}%</div>
             </div>
           </div>
 
@@ -245,7 +200,7 @@ const ProposalSubmission = () => {
           Submit FYP Proposal
         </h1>
         <p className="text-[#64748b] text-sm mt-1">
-          Draft your Final Year Project proposal. You can run an AI semantic similarity check to ensure originality before final submission.
+          Draft your Final Year Project proposal and submit it to your assigned supervisor for review and topic originality evaluation.
         </p>
       </div>
 
@@ -373,129 +328,18 @@ const ProposalSubmission = () => {
           </div>
         </div>
 
-        {/* AI PRE-CHECK CALLOUT BAR */}
+        {/* Confidential Supervisor Screening Notice */}
         <div className="p-5 rounded-2xl bg-[#0B3F32] text-[#e6f4f0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
           <div className="space-y-1">
             <div className="flex items-center gap-2 font-bold text-sm text-[#e6f4f0]">
-              <Cpu className="w-4 h-4 text-[#228c70]" />
-              <span>Step 1: Check AI Semantic Similarity First</span>
+              <UserCheck className="w-4 h-4 text-[#228c70]" />
+              <span>Supervisor Originality & Scope Review</span>
             </div>
-            <p className="text-xs text-[#d1c2b5] max-w-xl">
-              Compare your title and abstract against our historical database of past FYPs to ensure uniqueness before formal submission.
+            <p className="text-xs text-emerald-100/80 max-w-2xl">
+              Once submitted, your supervisor will evaluate your proposal originality against department archives and send direct feedback if any topic changes are required.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleCheckSimilarity}
-            disabled={aiChecking || submitting}
-            className="shrink-0 px-5 py-2.5 rounded-xl bg-[#228c70] hover:bg-[#176B55] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition disabled:opacity-50 flex items-center gap-2"
-          >
-            {aiChecking ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Checking...</span>
-              </>
-            ) : (
-              <>
-                <Cpu className="w-4 h-4" />
-                <span>Test AI Similarity</span>
-              </>
-            )}
-          </button>
         </div>
-
-        {/* AI SIMILARITY RESULTS DISPLAY (Shown before final submit) */}
-        {aiReport && (
-          <div
-            className={`p-6 rounded-2xl border transition-all duration-300 space-y-5 ${
-              aiReport.hasWarning
-                ? 'bg-rose-50/80 border-rose-300'
-                : 'bg-emerald-50/70 border-emerald-300'
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                {aiReport.hasWarning ? (
-                  <ShieldAlert className="w-6 h-6 text-rose-600 shrink-0" />
-                ) : (
-                  <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
-                )}
-                <div>
-                  <h3 className="font-extrabold text-[#0B3F32] text-base">
-                    AI Semantic Analysis Results
-                  </h3>
-                  <p className="text-xs text-[#64748b]">
-                    Evaluated across {aiReport.totalCompared ?? 0} archived FYPs using Sentence-Transformers (all-MiniLM-L6-v2)
-                  </p>
-                </div>
-              </div>
-
-              {/* Similarity Badge */}
-              <div
-                className={`px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider ${
-                  aiReport.hasWarning
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-emerald-600 text-white'
-                }`}
-              >
-                Max Match: {aiReport.maxSimilarity}%
-              </div>
-            </div>
-
-            {/* Warning Message if >70% */}
-            {aiReport.hasWarning && (
-              <div className="p-3.5 rounded-xl bg-white/90 border border-rose-200 text-rose-900 text-xs leading-relaxed font-medium">
-                <strong>High Overlap Detected:</strong> Your proposal exceeds the 70% threshold. You may still submit, but your supervisor will see this warning flag. We recommend modifying your problem statement or technical scope.
-              </div>
-            )}
-
-            {/* Top Matching Projects Table */}
-            {aiReport.topMatches && aiReport.topMatches.length > 0 && (
-              <div className="space-y-2">
-                <div className="text-[11px] font-bold text-[#64748b] uppercase tracking-wider">
-                  Top Matching Archived Projects & Percentage:
-                </div>
-                <div className="grid grid-cols-1 gap-2.5">
-                  {aiReport.topMatches.map((m, idx) => (
-                    <div
-                      key={m.id || idx}
-                      className="bg-white/90 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
-                    >
-                      <div className="space-y-1">
-                        <div className="font-bold text-xs text-[#0B3F32]">
-                          {m.title}
-                        </div>
-                        <div className="text-[11px] text-[#64748b] flex flex-wrap gap-3">
-                          <span>Domain: <strong>{m.domain || 'CS'}</strong></span>
-                          <span>Year: <strong>{m.year || 2024}</strong></span>
-                        </div>
-                      </div>
-
-                      {/* Percentage Bar */}
-                      <div className="shrink-0 flex items-center gap-3">
-                        <div className="w-24 sm:w-32 bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              m.similarityPercentage >= 70
-                                ? 'bg-rose-500'
-                                : m.similarityPercentage >= 50
-                                ? 'bg-amber-500'
-                                : 'bg-emerald-500'
-                            }`}
-                            style={{ width: `${Math.min(m.similarityPercentage, 100)}%` }}
-                          />
-                        </div>
-                        <span className="text-xs font-black text-[#0B3F32] w-10 text-right">
-                          {m.similarityPercentage}%
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Final Submission Button */}
         <div className="pt-4 border-t border-[#e2e8f0] flex items-center justify-end gap-4">

@@ -24,6 +24,7 @@ import {
   Filter,
   FileText,
   AlertTriangle,
+  Cpu,
 } from 'lucide-react';
 
 const SupervisorDashboard = () => {
@@ -577,6 +578,17 @@ const SupervisorDashboard = () => {
 
               {/* Widget 3: Quick Action Buttons */}
               <div className="grid grid-cols-1 gap-2.5">
+                <Link
+                  to="/supervisor/ai-similarity"
+                  className="p-4 rounded-2xl bg-[#0B3F32] text-white border border-emerald-800 hover:bg-[#176B55] shadow-xs hover:shadow-md transition flex items-center justify-between group"
+                >
+                  <div className="space-y-0.5">
+                    <div className="font-bold text-xs text-white">AI Similarity Detection</div>
+                    <div className="text-[11px] text-emerald-200">Screen proposals & send feedback</div>
+                  </div>
+                  <Cpu className="w-5 h-5 text-emerald-300 group-hover:translate-x-1 transition" />
+                </Link>
+
                 <Link
                   to="/supervisor/proposals"
                   className="p-4 rounded-2xl bg-white border border-gray-200 hover:border-[#176B55] shadow-xs hover:shadow-md transition flex items-center justify-between group"

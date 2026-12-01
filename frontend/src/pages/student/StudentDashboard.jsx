@@ -6,31 +6,27 @@ import {
   FileText,
   Clock,
   CheckCircle2,
-  AlertCircle,
   UploadCloud,
   Search,
   User,
-  Cpu,
   ArrowRight,
   MessageSquare,
-  Award,
   TrendingUp,
   FolderKanban,
   Calendar,
   BarChart3,
-  Sparkles,
-  ChevronRight,
   ShieldCheck,
-  Check,
+  Award,
 } from 'lucide-react';
 
 const StudentDashboard = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'roadmap' | 'consultations' | 'similarity'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'roadmap' | 'consultations'
   const [data, setData] = useState({
     proposal: null,
     project: null,
     assignedSupervisor: null,
+    feedback: [],
   });
 
   useEffect(() => {
@@ -41,7 +37,8 @@ const StudentDashboard = () => {
           setData({
             proposal: res.data.proposal,
             project: res.data.project,
-            assignedSupervisor: res.data.assignedSupervisor,
+            assignedSupervisor: res.data.studentProfile?.assignedSupervisor || res.data.assignedSupervisor,
+            feedback: res.data.feedback || [],
           });
         }
       } catch (err) {
@@ -53,13 +50,14 @@ const StudentDashboard = () => {
   }, []);
 
   const supervisorName =
-    data.assignedSupervisor?.name ||
+    data.project?.supervisor?.name ||
     data.proposal?.supervisor?.name ||
+    data.assignedSupervisor?.name ||
     'Dr. Khursheed Ahmed';
 
   const proposalStatus = data.proposal?.status
-    ? data.proposal.status.toUpperCase()
-    : 'APPROVED';
+    ? data.proposal.status.replace('_', ' ').toUpperCase()
+    : 'PENDING';
 
   const projectTitle =
     data.project?.title ||
@@ -69,9 +67,19 @@ const StudentDashboard = () => {
   const projectDomain =
     data.project?.domain ||
     data.proposal?.domain ||
-    'Artificial Intelligence & Computer Vision';
+    'Computer System Engineering';
 
-  const progressPercentage = data.project?.progress || 65;
+  const progressPercentage = data.project?.status === 'completed'
+    ? 100
+    : data.project?.currentMilestone === 'final_thesis'
+    ? 85
+    : data.project?.currentMilestone === 'mid_evaluation'
+    ? 65
+    : data.project
+    ? 40
+    : 20;
+
+  const feedbackList = data.feedback && data.feedback.length > 0 ? data.feedback : [];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
@@ -86,7 +94,7 @@ const StudentDashboard = () => {
             </span>
           </h1>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">
-            Candidate: <strong className="text-gray-900">{user?.name || 'Ali Ahmed'}</strong> (CSE-2023-01) — Track proposal approval, milestone progress, supervisor feedback, and AI originality.
+            Candidate: <strong className="text-gray-900">{user?.name || 'Ali Ahmed'}</strong> ({user?.studentId || 'CSE-2023-01'}) — Track proposal approval, milestone progress, and supervisor feedback.
           </p>
         </div>
 
@@ -116,7 +124,6 @@ const StudentDashboard = () => {
           { id: 'overview', label: 'Overview Dashboard', icon: BarChart3 },
           { id: 'roadmap', label: 'Milestone Roadmap', icon: FolderKanban },
           { id: 'consultations', label: 'Supervisor Consultations', icon: Calendar },
-          { id: 'similarity', label: 'Similarity & AI Screen', icon: Cpu },
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -153,12 +160,12 @@ const StudentDashboard = () => {
                 </span>
               </div>
               <div className="my-2">
-                <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
                   {proposalStatus}
                 </div>
               </div>
               <div className="text-[11px] font-medium text-emerald-300 flex items-center gap-1">
-                <span>Verified by FYP Committee</span>
+                <span>Reviewed by Faculty Supervisor</span>
               </div>
             </div>
 
@@ -198,27 +205,27 @@ const StudentDashboard = () => {
                 </div>
               </div>
               <div className="text-[11px] font-medium text-gray-500">
-                CSE Department Office #304
+                Faculty Advisory & Evaluation
               </div>
             </div>
 
-            {/* Card 4: AI Similarity Index */}
+            {/* Card 4: Supervisor Feedback Count */}
             <div className="rounded-2xl p-5 bg-white border border-gray-200 shadow-xs flex flex-col justify-between min-h-[135px] hover:border-emerald-300 transition">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-gray-500 tracking-wide">
-                  AI Similarity Index
+                  Supervisor Remarks
                 </span>
                 <span className="w-7 h-7 rounded-lg bg-emerald-50 text-[#176B55] flex items-center justify-center">
-                  <Cpu className="w-4 h-4" />
+                  <MessageSquare className="w-4 h-4" />
                 </span>
               </div>
               <div className="my-2">
-                <div className="text-3xl sm:text-4xl font-black text-emerald-700 tracking-tight">
-                  18%
+                <div className="text-3xl sm:text-4xl font-black text-[#176B55] tracking-tight">
+                  {feedbackList.length || (data.proposal?.supervisorRemarks ? 1 : 0)}
                 </div>
               </div>
-              <div className="text-[11px] font-medium text-emerald-700">
-                Low similarity • Safe & Original
+              <div className="text-[11px] font-medium text-gray-500">
+                Official guidance & review notes
               </div>
             </div>
 
@@ -227,7 +234,7 @@ const StudentDashboard = () => {
           {/* Main 2-Column Split matching Admin Dashboard Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
-            {/* Left 2 Columns: Active Project Card & Milestone Roadmap */}
+            {/* Left 2 Columns: Active Project Card & Supervisor Remarks */}
             <div className="lg:col-span-2 space-y-5">
               
               {/* Active Project Summary Card */}
@@ -266,12 +273,11 @@ const StudentDashboard = () => {
                   </div>
 
                   <div className="space-y-3">
-                    {/* Step 1: Proposal */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="font-semibold text-gray-800 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>1. Proposal Submission & Defense</span>
+                          <span>1. Proposal Submission & Originality Review</span>
                         </span>
                         <span className="font-bold text-emerald-700">100%</span>
                       </div>
@@ -280,7 +286,6 @@ const StudentDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Step 2: SRS & Architecture */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="font-semibold text-gray-800 flex items-center gap-1.5">
@@ -294,7 +299,6 @@ const StudentDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Step 3: Midterm Prototype */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="font-semibold text-gray-800 flex items-center gap-1.5">
@@ -308,7 +312,6 @@ const StudentDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Step 4: Final Defense */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="font-semibold text-gray-500 flex items-center gap-1.5">
@@ -335,7 +338,7 @@ const StudentDashboard = () => {
                     to="/student/proposal"
                     className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0B3F32] border border-emerald-200 text-xs font-bold transition"
                   >
-                    Submit New Proposal
+                    Submit / View Proposal
                   </Link>
                   <Link
                     to="/student/documents"
@@ -346,118 +349,87 @@ const StudentDashboard = () => {
                 </div>
               </div>
 
-              {/* Supervisor Feedback & Remarks Card */}
+              {/* Live Supervisor Feedback & Remarks Card */}
               <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                   <h3 className="font-black text-gray-900 text-base flex items-center gap-2">
                     <MessageSquare className="w-5 h-5 text-[#176B55]" />
-                    <span>Supervisor & Committee Remarks</span>
+                    <span>Supervisor Feedback & Remarks</span>
                   </h3>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#0B3F32]">
-                    2 Updates
+                    {feedbackList.length > 0 ? `${feedbackList.length} Notes` : 'Latest Updates'}
                   </span>
                 </div>
 
                 <div className="space-y-3 text-xs">
-                  <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 leading-relaxed space-y-1">
-                    <div className="flex items-center justify-between">
+                  {feedbackList.length > 0 ? (
+                    feedbackList.map((f) => (
+                      <div key={f._id} className="p-4 rounded-xl bg-gray-50 border border-gray-200 leading-relaxed space-y-1">
+                        <div className="flex items-center justify-between">
+                          <strong className="text-gray-900 text-xs font-bold flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-[#176B55]" />
+                            {f.author?.name || supervisorName}
+                          </strong>
+                          <span className="text-[10px] text-gray-500">
+                            {new Date(f.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <p className="text-gray-700 pl-3.5">{f.content}</p>
+                      </div>
+                    ))
+                  ) : data.proposal?.supervisorRemarks ? (
+                    <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 leading-relaxed space-y-1">
                       <strong className="text-gray-900 text-xs font-bold flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-[#176B55]" />
-                        Dr. Khursheed Ahmed (Supervisor)
+                        {supervisorName}
                       </strong>
-                      <span className="text-[10px] text-gray-500">2 days ago</span>
+                      <p className="text-gray-700 pl-3.5">{data.proposal.supervisorRemarks}</p>
                     </div>
-                    <p className="text-gray-700 pl-3.5">
-                      "Good progress on the dataset annotation. Please make sure the test metrics include False Positive Rate (FPR) and inference latency on edge devices before the midterm demo."
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 leading-relaxed space-y-1">
-                    <div className="flex items-center justify-between">
-                      <strong className="text-gray-900 text-xs font-bold flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-[#0B3F32]" />
-                        FYP Committee Coordinator
-                      </strong>
-                      <span className="text-[10px] text-gray-500">Last week</span>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-gray-600 text-center">
+                      No feedback posted yet. Once your supervisor reviews your proposal and originality screening, their feedback will appear here.
                     </div>
-                    <p className="text-gray-700 pl-3.5">
-                      "Formal proposal approved with zero conditions. Prepare the midterm demonstration by Week 8 defense schedule."
-                    </p>
-                  </div>
+                  )}
                 </div>
               </div>
 
             </div>
 
-            {/* Right Column: AI Similarity & Deadlines */}
+            {/* Right Column: Supervisor Guidance & Deadlines */}
             <div className="space-y-4">
               
-              {/* AI Similarity Card */}
+              {/* Dark Green Guidance & Review Card */}
               <div className="bg-[#0B3F32] text-white rounded-2xl p-6 shadow-md shadow-emerald-950/20 flex flex-col justify-between space-y-4 relative overflow-hidden">
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-3">
+                <div className="relative z-10 space-y-3">
+                  <div className="flex items-center justify-between">
                     <h3 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
-                      <Cpu className="w-4 h-4 text-emerald-300" />
-                      <span>AI Similarity Check</span>
+                      <ShieldCheck className="w-4 h-4 text-emerald-300" />
+                      <span>Supervisor Evaluation</span>
                     </h3>
                     <span className="text-[10px] font-bold uppercase tracking-wider bg-white/10 text-emerald-200 px-2 py-0.5 rounded-full border border-white/20">
-                      all-MiniLM-L6-v2
+                      {proposalStatus}
                     </span>
                   </div>
 
-                  <p className="text-xs text-emerald-100/90 leading-relaxed mb-4">
-                    Your FYP proposal was screened across 84+ historical university archives.
+                  <p className="text-xs text-emerald-100/90 leading-relaxed">
+                    Your proposal originality and academic scope are reviewed confidentially by your assigned supervisor (<strong className="text-white">{supervisorName}</strong>).
                   </p>
 
-                  <div className="space-y-3">
-                    {/* Result 1 */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-emerald-100 font-medium truncate pr-2">
-                          Automated Industrial Quality Scanner (2022)
-                        </span>
-                        <span className="font-mono font-bold text-emerald-300">24%</span>
-                      </div>
-                      <div className="w-full h-2 bg-emerald-950/60 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-400 rounded-full w-[24%]" />
-                      </div>
-                    </div>
-
-                    {/* Result 2 */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-emerald-100 font-medium truncate pr-2">
-                          Defect Detection using Deep Learning (2021)
-                        </span>
-                        <span className="font-mono font-bold text-emerald-300">18%</span>
-                      </div>
-                      <div className="w-full h-2 bg-emerald-950/60 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-400 rounded-full w-[18%]" />
-                      </div>
-                    </div>
-
-                    {/* Result 3 */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-emerald-100 font-medium truncate pr-2">
-                          Vision Inspection for Conveyor Belts (2020)
-                        </span>
-                        <span className="font-mono font-bold text-emerald-300">11%</span>
-                      </div>
-                      <div className="w-full h-2 bg-emerald-950/60 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-400 rounded-full w-[11%]" />
-                      </div>
-                    </div>
+                  <div className="p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-700/60 space-y-1.5 text-xs">
+                    <div className="font-bold text-emerald-200">Next Required Action</div>
+                    <p className="text-emerald-100/90 text-[11px] leading-relaxed">
+                      Check the Supervisor Feedback section regularly for topic modification requests or approval confirmation before uploading deliverables.
+                    </p>
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-emerald-700/60 flex items-center justify-between text-[11px] text-emerald-200 relative z-10">
-                  <span>Plagiarism limit: <strong>70%</strong> (Safe)</span>
+                  <span>Supervisor: <strong>{supervisorName}</strong></span>
                   <Link
-                    to="/student/previous-fyps"
+                    to="/student/project-status"
                     className="text-white hover:text-emerald-200 font-bold underline underline-offset-2 flex items-center gap-1"
                   >
-                    <span>Search Archives</span>
+                    <span>Project Details</span>
                     <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -504,7 +476,7 @@ const StudentDashboard = () => {
                 >
                   <div className="space-y-0.5">
                     <div className="font-bold text-xs text-gray-900">Search Past FYPs</div>
-                    <div className="text-[11px] text-gray-500">Explore prior work across all years</div>
+                    <div className="text-[11px] text-gray-500">Explore public topic archives</div>
                   </div>
                   <Search className="w-5 h-5 text-[#176B55] group-hover:translate-x-1 transition" />
                 </Link>
@@ -540,28 +512,28 @@ const StudentDashboard = () => {
               {
                 title: 'Milestone 1: Proposal & Defense',
                 weight: '15% Grade',
-                status: 'Passed (Grade: A)',
-                desc: 'Problem statement, literature review, proposed methodology, and similarity screening.',
+                status: 'Submitted & Under Review',
+                desc: 'Problem statement, literature review, proposed methodology, and supervisor review.',
                 color: 'bg-emerald-50 border-emerald-200 text-[#0B3F32]',
               },
               {
                 title: 'Milestone 2: SRS & System Architecture',
                 weight: '25% Grade',
-                status: 'Submitted & Approved',
+                status: 'Upcoming Milestone',
                 desc: 'Detailed requirements specification, system architecture diagrams, database schema, and test cases.',
                 color: 'bg-emerald-50 border-emerald-200 text-[#0B3F32]',
               },
               {
                 title: 'Milestone 3: Midterm Working Prototype',
                 weight: '30% Grade',
-                status: 'In Progress (Nov 20)',
+                status: 'Scheduled (Nov 20)',
                 desc: 'Working proof-of-concept, core feature demonstration, and supervisor evaluation session.',
                 color: 'bg-blue-50 border-blue-200 text-blue-800',
               },
               {
                 title: 'Milestone 4: Final Thesis & Defense',
                 weight: '30% Grade',
-                status: 'Upcoming (Dec 15)',
+                status: 'Scheduled (Dec 15)',
                 desc: 'Complete project report, video presentation, external defense panel evaluation, and code repository archive.',
                 color: 'bg-gray-50 border-gray-200 text-gray-700',
               },
@@ -597,37 +569,18 @@ const StudentDashboard = () => {
                 <span className="text-gray-500">Nov 12, 2026</span>
               </div>
               <p className="text-gray-600">
-                Discussed model pruning and quantization for inference on Jetson Nano. Agreed on using YOLOv8 tiny.
+                Discussed system architecture and evaluation metrics with supervisor. Agreed on target test dataset split.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1 text-xs">
               <div className="flex justify-between font-bold text-gray-900">
-                <span>Week 4 Consultation — Dataset Validation</span>
+                <span>Week 4 Consultation — Proposal Scope Review</span>
                 <span className="text-gray-500">Oct 28, 2026</span>
               </div>
               <p className="text-gray-600">
-                Reviewed 2,400 annotated images. Supervisor approved train/test split (80/20) and data augmentation pipeline.
+                Reviewed initial problem statement and confirmed milestones with supervisor.
               </p>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Similarity & AI Screen Tab */}
-      {activeTab === 'similarity' && (
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs space-y-4 animate-in fade-in">
-          <div>
-            <h2 className="text-base font-black text-gray-900">AI Similarity & Plagiarism Report</h2>
-            <p className="text-xs text-gray-500">Real-time cosine similarity computed via all-MiniLM-L6-v2 vector embeddings</p>
-          </div>
-          <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#176B55]" />
-              <h3 className="font-black text-[#0B3F32] text-sm">Originality Clearance: 18% Maximum Similarity</h3>
-            </div>
-            <p className="text-xs text-emerald-900 leading-relaxed">
-              Your FYP proposal satisfies all university originality guidelines. The similarity threshold is set at 70%. No duplicate historical proposals were detected in the Computer Science repository.
-            </p>
           </div>
         </div>
       )}

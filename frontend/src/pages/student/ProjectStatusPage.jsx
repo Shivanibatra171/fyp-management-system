@@ -209,9 +209,9 @@ const ProjectStatusPage = () => {
             </div>
           </div>
           <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
-            <div className="text-[11px] font-bold text-[#64748b] uppercase tracking-wider">AI Similarity Score</div>
+            <div className="text-[11px] font-bold text-[#64748b] uppercase tracking-wider">Submitted Date</div>
             <div className="text-sm font-bold text-[#0B3F32] mt-1">
-              {proposal.similarityScore || 0}% Match
+              {proposal.createdAt ? new Date(proposal.createdAt).toLocaleDateString() : 'Active Semester'}
             </div>
           </div>
           <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">

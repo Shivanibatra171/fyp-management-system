@@ -11,6 +11,8 @@ const {
   assignMarks,
   getProjectMarks,
   getAssignedProjects,
+  getAiSimilarityOverview,
+  checkSupervisorSimilarity,
 } = require('../controllers/supervisorController');
 
 const { protect, authorize } = require('../middleware/authMiddleware');
@@ -28,6 +30,10 @@ router.get('/projects', getAssignedProjects);
 // Proposals review
 router.get('/proposals', getAssignedProposals);
 router.put('/proposals/:id/review', reviewProposal);
+
+// Confidential AI Similarity Detection (Supervisor Only)
+router.get('/ai-similarity/overview', getAiSimilarityOverview);
+router.post('/check-similarity', checkSupervisorSimilarity);
 
 // Feedback
 router.post('/feedback', giveFeedback);

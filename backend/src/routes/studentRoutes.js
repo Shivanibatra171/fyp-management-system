@@ -1,8 +1,6 @@
 const express = require('express');
 const {
   submitProposal,
-  checkSimilarityPreSubmit,
-  getAiSimilarityOverview,
   getSupervisorsList,
   getMyProjectStatus,
   searchPreviousFyps,
@@ -30,8 +28,6 @@ router.get('/documents/:id/download', downloadDocument);
 router.use(authorize('student'));
 
 router.get('/supervisors', getSupervisorsList);
-router.get('/ai-similarity/overview', getAiSimilarityOverview);
-router.post('/proposals/check-similarity', checkSimilarityPreSubmit);
 router.post('/proposals', submitProposal);
 router.get('/my-project', getMyProjectStatus);
 router.post('/documents', uploadDocument.single('file'), uploadDocumentFile);
