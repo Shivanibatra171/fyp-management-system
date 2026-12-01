@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 
@@ -6,33 +6,42 @@ import { useAuth } from './context/AuthContext';
 import DashboardLayout from './layouts/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Auth Pages
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import NotFoundPage from './pages/NotFoundPage';
+// Lazy-loaded Route Pages (splits bundle so Login/Register/Dashboards load ultra-fast)
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Student Pages
-import StudentDashboard from './pages/student/StudentDashboard';
-import ProposalSubmission from './pages/student/ProposalSubmission';
-import ProjectStatusPage from './pages/student/ProjectStatusPage';
-import PreviousFypsSearch from './pages/student/PreviousFypsSearch';
-import DocumentUpload from './pages/student/DocumentUpload';
-import AiSimilarityDashboard from './pages/student/AiSimilarityDashboard';
+const StudentDashboard = lazy(() => import('./pages/student/StudentDashboard'));
+const ProposalSubmission = lazy(() => import('./pages/student/ProposalSubmission'));
+const ProjectStatusPage = lazy(() => import('./pages/student/ProjectStatusPage'));
+const PreviousFypsSearch = lazy(() => import('./pages/student/PreviousFypsSearch'));
+const DocumentUpload = lazy(() => import('./pages/student/DocumentUpload'));
+const AiSimilarityDashboard = lazy(() => import('./pages/student/AiSimilarityDashboard'));
 
 // Supervisor Pages
-import SupervisorDashboard from './pages/supervisor/SupervisorDashboard';
-import AssignedStudents from './pages/supervisor/AssignedStudents';
-import ProposalReviews from './pages/supervisor/ProposalReviews';
-import ProgressTracking from './pages/supervisor/ProgressTracking';
-import MilestoneGrading from './pages/supervisor/MilestoneGrading';
+const SupervisorDashboard = lazy(() => import('./pages/supervisor/SupervisorDashboard'));
+const AssignedStudents = lazy(() => import('./pages/supervisor/AssignedStudents'));
+const ProposalReviews = lazy(() => import('./pages/supervisor/ProposalReviews'));
+const ProgressTracking = lazy(() => import('./pages/supervisor/ProgressTracking'));
+const MilestoneGrading = lazy(() => import('./pages/supervisor/MilestoneGrading'));
 
 // Admin Pages
-import AdminDashboard from './pages/admin/AdminDashboard';
-import ManageStudents from './pages/admin/ManageStudents';
-import ManageSupervisors from './pages/admin/ManageSupervisors';
-import SupervisorAllocation from './pages/admin/SupervisorAllocation';
-import ManageProjects from './pages/admin/ManageProjects';
-import PreviousFypManagement from './pages/admin/PreviousFypManagement';
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const ManageStudents = lazy(() => import('./pages/admin/ManageStudents'));
+const ManageSupervisors = lazy(() => import('./pages/admin/ManageSupervisors'));
+const SupervisorAllocation = lazy(() => import('./pages/admin/SupervisorAllocation'));
+const ManageProjects = lazy(() => import('./pages/admin/ManageProjects'));
+const PreviousFypManagement = lazy(() => import('./pages/admin/PreviousFypManagement'));
+
+const PageFallback = () => (
+  <div className="min-h-[60vh] flex flex-col items-center justify-center p-6">
+    <div className="w-10 h-10 rounded-xl bg-[#0B3F32] text-white flex items-center justify-center font-extrabold text-sm shadow-md mb-3 animate-pulse">
+      FYP
+    </div>
+    <p className="text-xs font-bold text-[#0B3F32]">Loading workspace...</p>
+  </div>
+);
 
 // Root Redirector based on user role
 const RootRedirect = () => {
@@ -57,68 +66,70 @@ const RootRedirect = () => {
 
 function App() {
   return (
-    <Routes>
-      {/* Root entry point */}
-      <Route path="/" element={<RootRedirect />} />
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        {/* Root entry point */}
+        <Route path="/" element={<RootRedirect />} />
 
-      {/* Public Authentication routes */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+        {/* Public Authentication routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
-      {/* Student Portal */}
-      <Route
-        path="/student"
-        element={
-          <ProtectedRoute allowedRoles={['student']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<StudentDashboard />} />
-        <Route path="proposal" element={<ProposalSubmission />} />
-        <Route path="project-status" element={<ProjectStatusPage />} />
-        <Route path="previous-fyps" element={<PreviousFypsSearch />} />
-        <Route path="documents" element={<DocumentUpload />} />
-        <Route path="ai-similarity" element={<AiSimilarityDashboard />} />
-      </Route>
+        {/* Student Portal */}
+        <Route
+          path="/student"
+          element={
+            <ProtectedRoute allowedRoles={['student']}>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<StudentDashboard />} />
+          <Route path="proposal" element={<ProposalSubmission />} />
+          <Route path="project-status" element={<ProjectStatusPage />} />
+          <Route path="previous-fyps" element={<PreviousFypsSearch />} />
+          <Route path="documents" element={<DocumentUpload />} />
+          <Route path="ai-similarity" element={<AiSimilarityDashboard />} />
+        </Route>
 
-      {/* Supervisor Portal */}
-      <Route
-        path="/supervisor"
-        element={
-          <ProtectedRoute allowedRoles={['supervisor']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<SupervisorDashboard />} />
-        <Route path="students" element={<AssignedStudents />} />
-        <Route path="proposals" element={<ProposalReviews />} />
-        <Route path="progress" element={<ProgressTracking />} />
-        <Route path="grading" element={<MilestoneGrading />} />
-      </Route>
+        {/* Supervisor Portal */}
+        <Route
+          path="/supervisor"
+          element={
+            <ProtectedRoute allowedRoles={['supervisor']}>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<SupervisorDashboard />} />
+          <Route path="students" element={<AssignedStudents />} />
+          <Route path="proposals" element={<ProposalReviews />} />
+          <Route path="progress" element={<ProgressTracking />} />
+          <Route path="grading" element={<MilestoneGrading />} />
+        </Route>
 
-      {/* Administrator Portal */}
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<AdminDashboard />} />
-        <Route path="students" element={<ManageStudents />} />
-        <Route path="supervisors" element={<ManageSupervisors />} />
-        <Route path="users" element={<Navigate to="/admin/students" replace />} />
-        <Route path="allocation" element={<SupervisorAllocation />} />
-        <Route path="projects" element={<ManageProjects />} />
-        <Route path="previous-fyps" element={<PreviousFypManagement />} />
-      </Route>
+        {/* Administrator Portal */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminDashboard />} />
+          <Route path="students" element={<ManageStudents />} />
+          <Route path="supervisors" element={<ManageSupervisors />} />
+          <Route path="users" element={<Navigate to="/admin/students" replace />} />
+          <Route path="allocation" element={<SupervisorAllocation />} />
+          <Route path="projects" element={<ManageProjects />} />
+          <Route path="previous-fyps" element={<PreviousFypManagement />} />
+        </Route>
 
-      {/* Catch-all 404 */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        {/* Catch-all 404 */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 

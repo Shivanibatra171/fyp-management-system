@@ -14,7 +14,8 @@ export const AuthProvider = ({ children }) => {
   });
 
   const [token, setToken] = useState(() => localStorage.getItem('fyp_token') || null);
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('fyp_token')));
+  // Render immediately if cached user + token already exist; verify silently in background
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('fyp_token') && !localStorage.getItem('fyp_user')));
 
   // Initialize and verify authentication on app load
   useEffect(() => {
@@ -28,11 +29,13 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem('fyp_user', JSON.stringify(res.data.user));
           }
         } catch (error) {
-          console.warn('[AuthContext] Token verification failed:', error.message);
-          localStorage.removeItem('fyp_token');
-          localStorage.removeItem('fyp_user');
-          setUser(null);
-          setToken(null);
+          console.warn('[AuthContext] Token verification notice:', error.message);
+          if (error.response?.status === 401) {
+            localStorage.removeItem('fyp_token');
+            localStorage.removeItem('fyp_user');
+            setUser(null);
+            setToken(null);
+          }
         }
       }
       setLoading(false);
