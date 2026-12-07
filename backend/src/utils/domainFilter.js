@@ -6,62 +6,53 @@ function getDomainRegex(domain) {
   const d = (domain || '').trim();
   const lower = d.toLowerCase();
 
-  if (d === 'Artificial Intelligence' || d === 'AI' || lower.includes('artificial intelligence')) {
-    return /Artificial Intelligence|\bAI\b|Machine Learning|Deep Learning|NLP|Natural Language/i;
+  if (d === 'Artificial Intelligence' || lower === 'ai' || lower === 'ai/ml' || lower.includes('artificial intelligence')) {
+    return /^(Artificial Intelligence|AI(\s*\/\s*ML)?|Machine Learning|Deep Learning)$/i;
   }
   if (lower.includes('computer vision') || lower === 'vision') {
-    return /Computer Vision|Vision|Image Processing|Image Segmentation|YOLO|OpenCV|Facial Recognition|Object Detection|Pose Estimation/i;
+    return /^(Computer Vision|Vision)$/i;
   }
   if (lower.includes('cyber')) {
-    return /Cybersecurity|Network Security|Security|Intrusion|Deepfake|Digital Forensics/i;
+    return /^(Cybersecurity|Cyber Security|Network Security)$/i;
   }
   if (lower.includes('web') || lower.includes('cloud')) {
-    return /Web Application|Web & Cloud|Web Development|Web|Cloud|Portal|Microservices/i;
+    return /^(Web Application|Web & Cloud|Web Development|Web)$/i;
   }
   if (lower.includes('mobile')) {
-    return /Mobile Application|Mobile|Flutter|React Native|Android|iOS/i;
+    return /^(Mobile Application|Mobile App|Mobile)$/i;
   }
   if (lower.includes('iot') || lower.includes('embedded')) {
-    return /IoT|Internet of Things|Embedded|Raspberry Pi|ESP32|Arduino|Sensor|SCADA|Microgrid/i;
+    return /^(IoT(\s*&\s*Embedded(\s*Systems)?)?|Internet of Things)$/i;
   }
   if (lower.includes('bio') || lower.includes('health')) {
-    return /Bioinformatics|Healthcare|Medical|MRI|Tumor|Retinal|Dental|Alzheimer|Genetic|Telemedicine/i;
+    return /^(Healthcare|Bioinformatics|Health(\s*&\s*Bioinformatics)?)$/i;
   }
   if (lower.includes('block')) {
-    return /Blockchain|Smart Contract|Ethereum|Polygon|Web3/i;
+    return /^(Blockchain|Web3)$/i;
   }
   if (lower.includes('fintech') || lower.includes('finance')) {
-    return /FinTech|Finance|Financial|Stock|Trading|Portfolio|Arbitrage|Cryptocurrency/i;
+    return /^(FinTech|Finance)$/i;
   }
   if (lower.includes('e-commerce') || lower.includes('ecommerce') || lower.includes('commerce')) {
-    return /E-Commerce|Marketplace|Shopping|Food Ordering|Livestock/i;
+    return /^E-?Commerce$/i;
   }
   if (lower.includes('education') || lower.includes('learning')) {
-    return /Education|E-Learning|Educational|Tutor|IELTS|Academic|Assessment/i;
+    return /^(Education|E-Learning)$/i;
   }
   if (lower.includes('data')) {
-    return /Data Analysis|Data Analytics|Data Mining|CDR|Analytics/i;
+    return /^(Data Analysis|Data Analytics|Data Science)$/i;
   }
   if (lower.includes('agri')) {
-    return /Agriculture|Crop|Plant|Farming|Livestock/i;
+    return /^(Agriculture|AgriTech)$/i;
   }
 
-  return new RegExp(escapeRegex(d), 'i');
+  return new RegExp(`^${escapeRegex(d)}$`, 'i');
 }
 
-function buildDomainCondition(domain, includeCategories = false) {
+function buildDomainCondition(domain) {
   if (!domain || !domain.trim()) return null;
   const regex = getDomainRegex(domain);
-  const orConditions = [
-    { domain: regex },
-    { technologies: regex },
-    { title: regex },
-    { abstract: regex },
-  ];
-  if (includeCategories) {
-    orConditions.push({ categories: regex });
-  }
-  return { $or: orConditions };
+  return { domain: regex };
 }
 
 module.exports = {
