@@ -7,6 +7,7 @@ const Marks = require('./Marks');
 const ProgressUpdate = require('./ProgressUpdate');
 const PreviousFYP = require('./PreviousFYP');
 const SimilarityResult = require('./SimilarityResult');
+const CalendarEvent = require('./CalendarEvent');
 
 module.exports = {
   User,
@@ -18,4 +19,5 @@ module.exports = {
   ProgressUpdate,
   PreviousFYP,
   SimilarityResult,
+  CalendarEvent,
 };

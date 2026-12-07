@@ -28,14 +28,14 @@ const ROUTE_LOADERS = {
 
 const ROUTE_PREFETCH_APIS = {
   // Student
-  '/student': [['/student/my-project']],
+  '/student': [['/student/my-project'], ['/calendar']],
   '/student/proposal': [['/student/my-project']],
   '/student/project-status': [['/student/my-project']],
   '/student/previous-fyps': [['/student/previous-fyps', { page: 1, limit: 9 }]],
   '/student/documents': [['/student/documents']],
 
   // Supervisor
-  '/supervisor': [['/supervisor/students'], ['/supervisor/proposals'], ['/supervisor/projects']],
+  '/supervisor': [['/supervisor/students'], ['/supervisor/proposals'], ['/supervisor/projects'], ['/calendar']],
   '/supervisor/students': [['/supervisor/students']],
   '/supervisor/proposals': [['/supervisor/proposals']],
   '/supervisor/ai-similarity': [['/supervisor/ai-similarity/overview']],
@@ -43,7 +43,7 @@ const ROUTE_PREFETCH_APIS = {
   '/supervisor/grading': [['/supervisor/projects']],
 
   // Admin
-  '/admin': [['/admin/stats'], ['/admin/proposals', { limit: 6 }]],
+  '/admin': [['/admin/stats'], ['/admin/proposals', { limit: 6 }], ['/calendar']],
   '/admin/projects': [['/admin/projects', { page: 1, limit: 10 }], ['/admin/users', { role: 'supervisor', limit: 50 }]],
   '/admin/students': [['/admin/users', { role: 'student', page: 1, limit: 10 }]],
   '/admin/supervisors': [['/admin/users', { role: 'supervisor', page: 1, limit: 10 }]],

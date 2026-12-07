@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import AcademicCalendar from '../../components/AcademicCalendar';
 import {
   Users,
   Briefcase,
@@ -719,48 +720,13 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      {/* Tab 3: Calendar View (matching Video Frame 00:15) */}
+      {/* Tab 3: Interactive Academic Calendar (Admin can schedule, edit, and delete dates) */}
       {activeTab === 'calendar' && (
-        <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4 animate-in fade-in">
-          <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-            <div>
-              <h2 className="text-lg font-black text-gray-900">FYP Academic Calendar</h2>
-              <p className="text-xs text-gray-500">Scheduled presentations, proposal hearings, and thesis deadlines</p>
-            </div>
-            <span className="px-3 py-1 rounded-xl bg-emerald-50 text-[#0d3b2e] font-bold text-xs border border-emerald-200">
-              Fall 2026 Schedule
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            {[
-              { date: 'Nov 25, 2026', time: '10:00 AM', event: 'Midterm Defense Phase 1', loc: 'CS Lab 4', type: 'Defense' },
-              { date: 'Dec 02, 2026', time: '02:00 PM', event: 'Proposal Hearing for Batch 2023', loc: 'Auditorium', type: 'Hearing' },
-              { date: 'Dec 15, 2026', time: '11:59 PM', event: 'Code Repository & Report Submission', loc: 'CampusCore Portal', type: 'Deadline' },
-              { date: 'Dec 22, 2026', time: '09:00 AM', event: 'Final External Jury Evaluation', loc: 'Conference Hall', type: 'Evaluation' },
-            ].map((ev, idx) => (
-              <div key={idx} className="p-4 rounded-2xl border border-gray-200 bg-gray-50/60 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-black text-[#0d3b2e]">{ev.date}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-gray-200 text-gray-700">
-                      {ev.type}
-                    </span>
-                  </div>
-                  <h4 className="font-extrabold text-sm text-gray-900">{ev.event}</h4>
-                  <div className="text-xs text-gray-500 mt-1">{ev.time} • {ev.loc}</div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => toast.success(`Reminder set for ${ev.event}`)}
-                  className="mt-4 w-full py-2 rounded-xl bg-white hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 text-xs font-bold text-[#0d3b2e] transition"
-                >
-                  Set Calendar Alert
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+        <AcademicCalendar
+          canManage={true}
+          title="FYP Academic Calendar"
+          subtitle="Click any date to schedule, edit, or manage presentations, hearings, and thesis deadlines"
+        />
       )}
 
       {/* Tab 4: Analytics View (matching Video Frame 00:19) */}

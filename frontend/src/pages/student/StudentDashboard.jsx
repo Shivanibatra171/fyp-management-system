@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getCachedData, swrGet } from '../../services/api';
+import AcademicCalendar from '../../components/AcademicCalendar';
 import {
   FileText,
   Clock,
@@ -159,7 +160,8 @@ const StudentDashboard = () => {
         {[
           { id: 'overview', label: 'Overview Dashboard', icon: BarChart3 },
           { id: 'roadmap', label: 'Milestone Roadmap', icon: FolderKanban },
-          { id: 'consultations', label: 'Supervisor Consultations', icon: Calendar },
+          { id: 'calendar', label: 'Academic Calendar', icon: Calendar },
+          { id: 'consultations', label: 'Supervisor Consultations', icon: MessageSquare },
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -633,6 +635,15 @@ const StudentDashboard = () => {
             ))}
           </div>
         </div>
+      )}
+
+      {/* Academic Calendar Tab */}
+      {activeTab === 'calendar' && (
+        <AcademicCalendar
+          canManage={false}
+          title="FYP Academic Calendar"
+          subtitle="Official defense schedule, proposal hearings, and submission deadlines"
+        />
       )}
 
       {/* Consultations Tab */}

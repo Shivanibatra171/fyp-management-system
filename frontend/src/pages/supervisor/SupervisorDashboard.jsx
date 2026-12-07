@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import AcademicCalendar from '../../components/AcademicCalendar';
 import {
   Users,
   FileCheck,
@@ -664,29 +665,11 @@ const SupervisorDashboard = () => {
 
       {/* Review Calendar Tab */}
       {activeTab === 'calendar' && (
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs space-y-4 animate-in fade-in">
-          <div>
-            <h2 className="text-base font-black text-gray-900">Review & Defense Calendar</h2>
-            <p className="text-xs text-gray-500">Schedule of student consultations, committee presentations, and deadlines</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#176B55]">Weekly Meeting</span>
-              <h4 className="font-bold text-sm text-gray-900 mt-1">Bi-Weekly Milestone Sync</h4>
-              <p className="text-xs text-gray-600 mt-1">Every Tuesday @ 2:00 PM — Faculty Office #304</p>
-            </div>
-            <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-200">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Official Defense</span>
-              <h4 className="font-bold text-sm text-gray-900 mt-1">Midterm FYP Defense Panel</h4>
-              <p className="text-xs text-gray-600 mt-1">November 20, 2026 — Committee Room A</p>
-            </div>
-            <div className="p-4 rounded-xl bg-purple-50/50 border border-purple-200">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">Submission Cutoff</span>
-              <h4 className="font-bold text-sm text-gray-900 mt-1">Final Documentation & Code</h4>
-              <p className="text-xs text-gray-600 mt-1">December 15, 2026 — CampusCore Portal</p>
-            </div>
-          </div>
-        </div>
+        <AcademicCalendar
+          canManage={false}
+          title="Review & Defense Calendar"
+          subtitle="Official FYP committee hearings, defense dates, and submission deadlines scheduled by Admin"
+        />
       )}
 
       {/* Candidate Analytics Tab */}

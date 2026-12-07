@@ -12,6 +12,7 @@ const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const supervisorRoutes = require('./routes/supervisorRoutes');
+const calendarRoutes = require('./routes/calendarRoutes');
 
 const app = express();
 
@@ -110,6 +111,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/supervisor', supervisorRoutes);
+app.use('/api/calendar', calendarRoutes);
 
 // Serve static frontend assets from production build with high-performance gzip & caching
 const frontendDist = path.join(__dirname, '../../frontend/dist');

@@ -23,6 +23,11 @@ const {
   getAllProjects,
   getDashboardStats,
 } = require('../controllers/adminController');
+const {
+  createCalendarEvent,
+  updateCalendarEvent,
+  deleteCalendarEvent,
+} = require('../controllers/calendarController');
 
 const { protect, authorize } = require('../middleware/authMiddleware');
 const { uploadCsv } = require('../middleware/uploadMiddleware');
@@ -69,5 +74,10 @@ router.route('/previous-fyps/:id')
 // Proposals and Projects Management
 router.get('/proposals', getAllProposals);
 router.get('/projects', getAllProjects);
+
+// Academic Calendar Management (Admin CRUD)
+router.post('/calendar', createCalendarEvent);
+router.put('/calendar/:id', updateCalendarEvent);
+router.delete('/calendar/:id', deleteCalendarEvent);
 
 module.exports = router;

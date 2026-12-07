@@ -79,6 +79,7 @@ api.interceptors.response.use(
         clearApiCache('/student');
       } else if (reqUrl.startsWith('/admin')) {
         clearApiCache('/admin');
+        clearApiCache('/calendar');
         clearApiCache('/student');
         clearApiCache('/supervisor');
       } else {
