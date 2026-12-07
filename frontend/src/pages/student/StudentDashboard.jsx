@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import { getCachedData, swrGet } from '../../services/api';
 import {
   FileText,
   Clock,
@@ -21,40 +21,43 @@ import {
 
 const StudentDashboard = () => {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCachedData('/student/my-project');
+  const [loading, setLoading] = useState(!initialCached);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'roadmap' | 'consultations'
-  const [data, setData] = useState({
-    proposal: null,
-    project: null,
-    assignedSupervisor: null,
-    feedback: [],
-    progressUpdates: [],
-    documents: [],
-  });
+  const [data, setData] = useState(() => ({
+    proposal: initialCached?.proposal || null,
+    project: initialCached?.project || null,
+    assignedSupervisor: initialCached?.studentProfile?.assignedSupervisor || initialCached?.assignedSupervisor || null,
+    feedback: initialCached?.feedback || [],
+    progressUpdates: initialCached?.progressUpdates || [],
+    documents: initialCached?.documents || [],
+  }));
 
   useEffect(() => {
-    const fetchWorkspace = async () => {
-      try {
-        setLoading(true);
-        const res = await api.get('/student/my-project');
-        if (res.data?.success) {
-          setData({
-            proposal: res.data.proposal || null,
-            project: res.data.project || null,
-            assignedSupervisor: res.data.studentProfile?.assignedSupervisor || res.data.assignedSupervisor || null,
-            feedback: res.data.feedback || [],
-            progressUpdates: res.data.progressUpdates || [],
-            documents: res.data.documents || [],
-          });
-        }
-      } catch (err) {
-        console.warn('Could not fetch student workspace:', err.message);
-      } finally {
+    let active = true;
+    swrGet('/student/my-project', {
+      onData: (resData) => {
+        if (!active || !resData?.success) return;
+        setData({
+          proposal: resData.proposal || null,
+          project: resData.project || null,
+          assignedSupervisor: resData.studentProfile?.assignedSupervisor || resData.assignedSupervisor || null,
+          feedback: resData.feedback || [],
+          progressUpdates: resData.progressUpdates || [],
+          documents: resData.documents || [],
+        });
         setLoading(false);
-      }
+      },
+      onError: (err) => {
+        console.warn('Could not fetch student workspace:', err.message);
+        if (active) setLoading(false);
+      },
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
     };
-
-    fetchWorkspace();
   }, []);
 
   const hasProposal = Boolean(data.proposal);

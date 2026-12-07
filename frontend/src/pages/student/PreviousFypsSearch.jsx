@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   Search,
@@ -19,39 +19,46 @@ import {
 const PreviousFypsSearch = () => {
   const { toast } = useToast();
 
+  const initialCached = getCachedData('/student/previous-fyps', { page: 1, limit: 9 });
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
   const [domain, setDomain] = useState('');
   const [technology, setTechnology] = useState('');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(() => initialCached?.currentPage || 1);
+  const [totalPages, setTotalPages] = useState(() => initialCached?.totalPages || 1);
+  const [totalCount, setTotalCount] = useState(() => initialCached?.total || 0);
 
-  const [projects, setProjects] = useState([]);
+  const [projects, setProjects] = useState(() => initialCached?.records || initialCached?.data || []);
   const [loading, setLoading] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
 
   const fetchProjects = async (targetPage = 1) => {
-    try {
-      setLoading(true);
-      const params = { page: targetPage, limit: 9 };
-      if (query.trim()) params.search = query.trim();
-      if (year) params.year = year;
-      if (domain) params.domain = domain;
-      if (technology.trim()) params.technology = technology.trim();
+    const params = { page: targetPage, limit: 9 };
+    if (query.trim()) params.search = query.trim();
+    if (year) params.year = year;
+    if (domain) params.domain = domain;
+    if (technology.trim()) params.technology = technology.trim();
 
-      const res = await api.get('/student/previous-fyps', { params });
-      if (res.data?.success) {
-        setProjects(res.data.records || res.data.data || []);
-        setTotalPages(res.data.totalPages || 1);
-        setTotalCount(res.data.total || 0);
-        setPage(res.data.currentPage || targetPage);
-      }
-    } catch (err) {
-      toast.error('Failed to load past project archives.');
-    } finally {
-      setLoading(false);
-    }
+    const cached = getCachedData('/student/previous-fyps', params);
+    if (!cached) setLoading(true);
+
+    await swrGet('/student/previous-fyps', {
+      params,
+      ttlMs: 30000,
+      onData: (resData) => {
+        if (resData?.success) {
+          setProjects(resData.records || resData.data || []);
+          setTotalPages(resData.totalPages || 1);
+          setTotalCount(resData.total || 0);
+          setPage(resData.currentPage || targetPage);
+        }
+        setLoading(false);
+      },
+      onError: () => {
+        toast.error('Failed to load past project archives.');
+        setLoading(false);
+      },
+    });
   };
 
   useEffect(() => {

@@ -37,4 +37,7 @@ const FeedbackSchema = new mongoose.Schema(
   }
 );
 
+FeedbackSchema.index({ project: 1, createdAt: -1 });
+FeedbackSchema.index({ proposal: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Feedback', FeedbackSchema);

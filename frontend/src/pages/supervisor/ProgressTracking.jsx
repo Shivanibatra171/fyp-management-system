@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   TrendingUp,
@@ -19,8 +19,9 @@ import {
 const ProgressTracking = () => {
   const { toast } = useToast();
 
-  const [updates, setUpdates] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCachedData('/supervisor/progress-updates');
+  const [updates, setUpdates] = useState(() => initialCached?.progressUpdates || []);
+  const [loading, setLoading] = useState(!initialCached);
 
   // Review modal state
   const [selectedUpdate, setSelectedUpdate] = useState(null);
@@ -28,22 +29,24 @@ const ProgressTracking = () => {
   const [reviewStatus, setReviewStatus] = useState('reviewed');
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchProgressUpdates = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/supervisor/progress-updates');
-      if (res.data?.success) {
-        setUpdates(res.data.progressUpdates || []);
-      }
-    } catch (err) {
-      toast.error('Failed to load student progress updates.');
-    } finally {
-      setLoading(false);
-    }
+  const fetchProgressUpdates = async (force = false) => {
+    await swrGet('/supervisor/progress-updates', {
+      force,
+      onData: (resData) => {
+        if (resData?.success) {
+          setUpdates(resData.progressUpdates || []);
+        }
+        setLoading(false);
+      },
+      onError: () => {
+        toast.error('Failed to load student progress updates.');
+        setLoading(false);
+      },
+    });
   };
 
   useEffect(() => {
-    fetchProgressUpdates();
+    fetchProgressUpdates(false);
   }, []);
 
   const handleReviewSubmit = async (e) => {

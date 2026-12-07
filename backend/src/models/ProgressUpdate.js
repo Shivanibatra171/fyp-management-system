@@ -61,4 +61,6 @@ const ProgressUpdateSchema = new mongoose.Schema(
   }
 );
 
+ProgressUpdateSchema.index({ project: 1, weekNumber: -1, createdAt: -1 });
+
 module.exports = mongoose.model('ProgressUpdate', ProgressUpdateSchema);

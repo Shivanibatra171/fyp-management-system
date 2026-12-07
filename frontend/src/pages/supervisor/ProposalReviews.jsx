@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   FileCheck,
@@ -19,8 +19,9 @@ import {
 const ProposalReviews = () => {
   const { toast } = useToast();
 
-  const [proposals, setProposals] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCachedData('/supervisor/proposals');
+  const [proposals, setProposals] = useState(() => initialCached?.proposals || []);
+  const [loading, setLoading] = useState(!initialCached);
   const [filterStatus, setFilterStatus] = useState('all');
 
   // Review modal state
@@ -29,22 +30,24 @@ const ProposalReviews = () => {
   const [reviewAction, setReviewAction] = useState('approved');
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchProposals = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/supervisor/proposals');
-      if (res.data?.success) {
-        setProposals(res.data.proposals || []);
-      }
-    } catch (err) {
-      toast.error('Failed to fetch proposals for review.');
-    } finally {
-      setLoading(false);
-    }
+  const fetchProposals = async (force = false) => {
+    await swrGet('/supervisor/proposals', {
+      force,
+      onData: (resData) => {
+        if (resData?.success) {
+          setProposals(resData.proposals || []);
+        }
+        setLoading(false);
+      },
+      onError: () => {
+        toast.error('Failed to fetch proposals for review.');
+        setLoading(false);
+      },
+    });
   };
 
   useEffect(() => {
-    fetchProposals();
+    fetchProposals(false);
   }, []);
 
   const handleReviewSubmit = async (e) => {

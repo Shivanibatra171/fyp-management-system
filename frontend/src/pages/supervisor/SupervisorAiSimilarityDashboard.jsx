@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   Cpu,
@@ -27,7 +27,8 @@ import {
 const SupervisorAiSimilarityDashboard = () => {
   const { toast } = useToast();
 
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCachedData('/supervisor/ai-similarity/overview');
+  const [loading, setLoading] = useState(!initialCached);
   const [scanning, setScanning] = useState(false);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'proposals' | 'scanner' | 'domains'
 
@@ -36,9 +37,9 @@ const SupervisorAiSimilarityDashboard = () => {
   const [isTimerRunning, setIsTimerRunning] = useState(true);
 
   // Backend data
-  const [corpusTotal, setCorpusTotal] = useState(87);
-  const [domainBreakdown, setDomainBreakdown] = useState([]);
-  const [proposals, setProposals] = useState([]);
+  const [corpusTotal, setCorpusTotal] = useState(() => initialCached?.corpusTotal || 87);
+  const [domainBreakdown, setDomainBreakdown] = useState(() => initialCached?.domainBreakdown || []);
+  const [proposals, setProposals] = useState(() => initialCached?.proposals || []);
 
   // On-demand scanner state
   const [scanTitle, setScanTitle] = useState('');
@@ -66,25 +67,28 @@ const SupervisorAiSimilarityDashboard = () => {
     return `${hrs}:${mins}:${secs}`;
   };
 
-  const fetchOverview = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/supervisor/ai-similarity/overview');
-      if (res.data?.success) {
-        setCorpusTotal(res.data.corpusTotal || 87);
-        setDomainBreakdown(res.data.domainBreakdown || []);
-        setProposals(res.data.proposals || []);
-      }
-    } catch (err) {
-      console.warn('Could not load supervisor AI similarity overview:', err.message);
-      toast.error('Failed to load AI similarity screening data.');
-    } finally {
-      setLoading(false);
-    }
+  const fetchOverview = async (force = false) => {
+    await swrGet('/supervisor/ai-similarity/overview', {
+      force,
+      ttlMs: 30000,
+      onData: (resData) => {
+        if (resData?.success) {
+          setCorpusTotal(resData.corpusTotal || 87);
+          setDomainBreakdown(resData.domainBreakdown || []);
+          setProposals(resData.proposals || []);
+        }
+        setLoading(false);
+      },
+      onError: (err) => {
+        console.warn('Could not load supervisor AI similarity overview:', err?.message);
+        toast.error('Failed to load AI similarity screening data.');
+        setLoading(false);
+      },
+    });
   };
 
   useEffect(() => {
-    fetchOverview();
+    fetchOverview(false);
   }, []);
 
   const handleRunSimilarityScan = async (e) => {

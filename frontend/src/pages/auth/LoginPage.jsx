@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Lock, Mail, User, Eye, EyeOff, LogIn, AlertCircle, ShieldCheck } from 'lucide-react';
 import { GoogleIcon, SparklesAccent, SkylineDecoration } from '../../components/auth/AuthCommon';
 import GoogleAuthModal from '../../components/auth/GoogleAuthModal';
+import { preloadRoleChunks } from '../../utils/prefetch';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -72,21 +73,33 @@ const LoginPage = () => {
         </span>
         <button
           type="button"
-          onClick={() => fillQuickDemo('student@university.edu', 'Password@123')}
+          onMouseEnter={() => preloadRoleChunks('student')}
+          onClick={() => {
+            preloadRoleChunks('student');
+            fillQuickDemo('student@university.edu', 'Password@123');
+          }}
           className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#0B3F32] font-semibold border border-emerald-200 transition"
         >
           🎓 Student
         </button>
         <button
           type="button"
-          onClick={() => fillQuickDemo('dr.khursheed@university.edu', 'Password@123')}
+          onMouseEnter={() => preloadRoleChunks('supervisor')}
+          onClick={() => {
+            preloadRoleChunks('supervisor');
+            fillQuickDemo('dr.khursheed@university.edu', 'Password@123');
+          }}
           className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#0B3F32] font-semibold border border-emerald-200 transition"
         >
           👥 Supervisor
         </button>
         <button
           type="button"
-          onClick={() => fillQuickDemo('admin@university.edu', 'Password@123')}
+          onMouseEnter={() => preloadRoleChunks('admin')}
+          onClick={() => {
+            preloadRoleChunks('admin');
+            fillQuickDemo('admin@university.edu', 'Password@123');
+          }}
           className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#0B3F32] font-semibold border border-emerald-200 transition"
         >
           🛡️ Admin

@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../services/api';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import api, { clearApiCache } from '../services/api';
+import { prefetchRoleWorkspace } from '../utils/prefetch';
 
 const AuthContext = createContext(null);
 
@@ -16,12 +17,13 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('fyp_token') || null);
   // Render immediately if cached user + token already exist; verify silently in background
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('fyp_token') && !localStorage.getItem('fyp_user')));
+  const skipInitialVerifyRef = useRef(false);
 
   // Initialize and verify authentication on app load
   useEffect(() => {
     const verifyAuth = async () => {
       const savedToken = localStorage.getItem('fyp_token');
-      if (savedToken) {
+      if (savedToken && !skipInitialVerifyRef.current) {
         try {
           const res = await api.get('/auth/me');
           if (res.data?.success && res.data?.user) {
@@ -31,6 +33,7 @@ export const AuthProvider = ({ children }) => {
         } catch (error) {
           console.warn('[AuthContext] Token verification notice:', error.message);
           if (error.response?.status === 401) {
+            clearApiCache();
             localStorage.removeItem('fyp_token');
             localStorage.removeItem('fyp_user');
             setUser(null);
@@ -51,11 +54,13 @@ export const AuthProvider = ({ children }) => {
       const authToken = res.data.token;
       const authUser = res.data.user;
 
+      skipInitialVerifyRef.current = true;
       localStorage.setItem('fyp_token', authToken);
       localStorage.setItem('fyp_user', JSON.stringify(authUser));
 
       setToken(authToken);
       setUser(authUser);
+      prefetchRoleWorkspace(authUser.role);
       return authUser;
     }
     throw new Error(res.data?.message || 'Login failed');
@@ -68,11 +73,13 @@ export const AuthProvider = ({ children }) => {
       const authToken = res.data.token;
       const authUser = res.data.user;
 
+      skipInitialVerifyRef.current = true;
       localStorage.setItem('fyp_token', authToken);
       localStorage.setItem('fyp_user', JSON.stringify(authUser));
 
       setToken(authToken);
       setUser(authUser);
+      prefetchRoleWorkspace(authUser.role);
       return authUser;
     }
     throw new Error(res.data?.message || 'Registration failed');
@@ -85,11 +92,13 @@ export const AuthProvider = ({ children }) => {
       const authToken = res.data.token;
       const authUser = res.data.user;
 
+      skipInitialVerifyRef.current = true;
       localStorage.setItem('fyp_token', authToken);
       localStorage.setItem('fyp_user', JSON.stringify(authUser));
 
       setToken(authToken);
       setUser(authUser);
+      prefetchRoleWorkspace(authUser.role);
       return authUser;
     }
     throw new Error(res.data?.message || 'Google authentication failed');
@@ -98,7 +107,7 @@ export const AuthProvider = ({ children }) => {
   // Refresh user data from server
   const refreshUser = async () => {
     try {
-      const res = await api.get('/auth/me');
+      const res = await api.get('/auth/me', { fresh: true });
       if (res.data?.success && res.data?.user) {
         setUser(res.data.user);
         localStorage.setItem('fyp_user', JSON.stringify(res.data.user));
@@ -111,6 +120,7 @@ export const AuthProvider = ({ children }) => {
 
   // Logout handler
   const logout = () => {
+    clearApiCache();
     localStorage.removeItem('fyp_token');
     localStorage.removeItem('fyp_user');
     setUser(null);

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../services/api';
+import { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   Users,
@@ -17,25 +17,28 @@ import {
 
 const AssignedStudents = () => {
   const { toast } = useToast();
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCachedData('/supervisor/students');
+  const [students, setStudents] = useState(() => initialCached?.students || []);
+  const [loading, setLoading] = useState(!initialCached);
 
   useEffect(() => {
-    const fetchStudents = async () => {
-      try {
-        setLoading(true);
-        const res = await api.get('/supervisor/students');
-        if (res.data?.success) {
-          setStudents(res.data.students || []);
-        }
-      } catch (err) {
-        toast.error('Failed to fetch assigned students.');
-      } finally {
+    let active = true;
+    swrGet('/supervisor/students', {
+      onData: (resData) => {
+        if (!active || !resData?.success) return;
+        setStudents(resData.students || []);
         setLoading(false);
-      }
+      },
+      onError: () => {
+        toast.error('Failed to fetch assigned students.');
+        if (active) setLoading(false);
+      },
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
     };
-
-    fetchStudents();
   }, []);
 
   return (

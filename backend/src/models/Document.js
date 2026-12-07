@@ -68,4 +68,8 @@ const DocumentSchema = new mongoose.Schema(
   }
 );
 
+DocumentSchema.index({ uploadedBy: 1, createdAt: -1 });
+DocumentSchema.index({ project: 1, createdAt: -1 });
+DocumentSchema.index({ proposal: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Document', DocumentSchema);

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   FileText,
@@ -30,40 +30,47 @@ const ProposalSubmission = () => {
     supervisor: '',
   });
 
-  const [supervisors, setSupervisors] = useState([]);
-  const [existingProposal, setExistingProposal] = useState(null);
-  const [checkingExisting, setCheckingExisting] = useState(true);
+  const initialProjectCache = getCachedData('/student/my-project');
+  const initialSupervisorsCache = getCachedData('/student/supervisors');
+
+  const [supervisors, setSupervisors] = useState(() => initialSupervisorsCache?.supervisors || []);
+  const [existingProposal, setExistingProposal] = useState(() => initialProjectCache?.proposal || null);
+  const [checkingExisting, setCheckingExisting] = useState(!initialProjectCache);
 
   // Submit state
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // 1. Check if student already has an active proposal & fetch supervisor list
+  // 1. Check if student already has an active proposal & fetch supervisor list only when needed
   useEffect(() => {
-    const initPage = async () => {
-      try {
-        setCheckingExisting(true);
-        // Check current project/proposal status
-        const [projectRes, supRes] = await Promise.allSettled([
-          api.get('/student/my-project'),
-          api.get('/student/supervisors'),
-        ]);
-
-        if (projectRes.status === 'fulfilled' && projectRes.value.data?.proposal) {
-          setExistingProposal(projectRes.value.data.proposal);
-        }
-
-        if (supRes.status === 'fulfilled' && supRes.value.data?.supervisors) {
-          setSupervisors(supRes.value.data.supervisors);
-        }
-      } catch (err) {
-        console.warn('Initialization error:', err.message);
-      } finally {
+    let active = true;
+    swrGet('/student/my-project', {
+      onData: (resData) => {
+        if (!active || !resData?.success) return;
+        const prop = resData.proposal || null;
+        setExistingProposal(prop);
         setCheckingExisting(false);
-      }
+        if (!prop) {
+          swrGet('/student/supervisors', {
+            ttlMs: 60000,
+            onData: (supData) => {
+              if (active && supData?.supervisors) {
+                setSupervisors(supData.supervisors);
+              }
+            },
+          });
+        }
+      },
+      onError: (err) => {
+        console.warn('Initialization error:', err.message);
+        if (active) setCheckingExisting(false);
+      },
+    }).finally(() => {
+      if (active) setCheckingExisting(false);
+    });
+    return () => {
+      active = false;
     };
-
-    initPage();
   }, []);
 
   const handleChange = (e) => {

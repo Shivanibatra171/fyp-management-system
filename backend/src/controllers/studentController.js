@@ -160,80 +160,94 @@ const getMyProjectStatus = async (req, res, next) => {
   try {
     const studentId = req.user._id;
 
-    // 1. Fetch user's profile with assigned supervisor
-    const currentUser = await User.findById(studentId).populate(
-      'assignedSupervisor',
-      'name email designation department phone'
-    );
-
-    // 2. Find student's proposal(s) - strip internal similarity fields so other students' projects do not leak
-    const proposals = await Proposal.find({
-      $or: [{ submittedBy: studentId }, { 'groupMembers.user': studentId }],
-    })
-      .select('-similarityScore -similarityWarning -similarityResult')
-      .populate('supervisor', 'name email designation department phone')
-      .populate('submittedBy', 'name email studentId department')
-      .sort({ createdAt: -1 });
+    // 1. Fetch user profile, proposals, and student project in parallel (eliminates sequential DB round-trips)
+    const [currentUser, proposals, projectByStudent] = await Promise.all([
+      User.findById(studentId)
+        .select('name email studentId department assignedSupervisor')
+        .populate('assignedSupervisor', 'name email designation department phone')
+        .lean(),
+      Proposal.find({
+        $or: [{ submittedBy: studentId }, { 'groupMembers.user': studentId }],
+      })
+        .select('-similarityScore -similarityWarning -similarityResult')
+        .populate('supervisor', 'name email designation department phone')
+        .populate('submittedBy', 'name email studentId department')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Project.findOne({ students: studentId })
+        .populate('students', 'name email studentId department batch')
+        .populate('supervisor', 'name email designation department phone')
+        .lean(),
+    ]);
 
     const activeProposal = proposals[0] || null;
 
-    // 3. Find active project if proposal is approved
-    let project = null;
+    // 2. Resolve active project (prefer student match, fallback to proposal match if needed)
+    let project = projectByStudent || null;
+    if (!project && activeProposal) {
+      project = await Project.findOne({ proposal: activeProposal._id })
+        .populate('students', 'name email studentId department batch')
+        .populate('supervisor', 'name email designation department phone')
+        .lean();
+    }
+
     let documents = [];
     let feedback = [];
     let marks = [];
     let progressUpdates = [];
 
-    if (activeProposal) {
-      project = await Project.findOne({
-        $or: [{ proposal: activeProposal._id }, { students: studentId }],
-      })
-        .populate('students', 'name email studentId department batch')
-        .populate('supervisor', 'name email designation department phone');
-
+    if (activeProposal || project) {
       const projectId = project ? project._id : null;
+      const proposalId = activeProposal ? activeProposal._id : null;
 
-      // Fetch related records
-      const docQuery = {
-        $or: [
-          { uploadedBy: studentId },
-          ...(projectId ? [{ project: projectId }] : []),
-          { proposal: activeProposal._id },
-        ],
-      };
-      documents = await Document.find(docQuery).sort({ createdAt: -1 });
+      const docOr = [{ uploadedBy: studentId }];
+      if (projectId) docOr.push({ project: projectId });
+      if (proposalId) docOr.push({ proposal: proposalId });
 
-      const feedbackQuery = {
-        $or: [
-          { proposal: activeProposal._id },
-          ...(projectId ? [{ project: projectId }] : []),
-        ],
-      };
-      feedback = await Feedback.find(feedbackQuery)
-        .populate('author', 'name email designation role')
-        .sort({ createdAt: -1 });
+      const feedbackOr = [];
+      if (proposalId) feedbackOr.push({ proposal: proposalId });
+      if (projectId) feedbackOr.push({ project: projectId });
 
-      if (projectId) {
-        marks = await Marks.find({ project: projectId })
-          .populate('gradedBy', 'name email designation')
-          .sort({ createdAt: 1 });
+      const [docsRes, feedbackRes, marksRes, progressRes] = await Promise.all([
+        Document.find({ $or: docOr }).sort({ createdAt: -1 }).lean(),
+        feedbackOr.length > 0
+          ? Feedback.find({ $or: feedbackOr })
+              .populate('author', 'name email designation role')
+              .sort({ createdAt: -1 })
+              .lean()
+          : Promise.resolve([]),
+        projectId
+          ? Marks.find({ project: projectId })
+              .populate('gradedBy', 'name email designation')
+              .sort({ createdAt: 1 })
+              .lean()
+          : Promise.resolve([]),
+        projectId
+          ? ProgressUpdate.find({ project: projectId })
+              .populate('student', 'name email studentId')
+              .sort({ weekNumber: -1 })
+              .lean()
+          : Promise.resolve([]),
+      ]);
 
-        progressUpdates = await ProgressUpdate.find({ project: projectId })
-          .populate('student', 'name email studentId')
-          .sort({ weekNumber: -1 });
-      }
+      documents = docsRes;
+      feedback = feedbackRes;
+      marks = marksRes;
+      progressUpdates = progressRes;
     }
 
     res.status(200).json({
       success: true,
-      studentProfile: {
-        id: currentUser._id,
-        name: currentUser.name,
-        email: currentUser.email,
-        studentId: currentUser.studentId,
-        department: currentUser.department,
-        assignedSupervisor: currentUser.assignedSupervisor,
-      },
+      studentProfile: currentUser
+        ? {
+            id: currentUser._id,
+            name: currentUser.name,
+            email: currentUser.email,
+            studentId: currentUser.studentId,
+            department: currentUser.department,
+            assignedSupervisor: currentUser.assignedSupervisor,
+          }
+        : null,
       proposal: activeProposal,
       allProposals: proposals,
       project,
@@ -298,7 +312,8 @@ const searchPreviousFyps = async (req, res, next) => {
       PreviousFYP.find(query)
         .sort({ year: -1, createdAt: -1 })
         .skip(skip)
-        .limit(limitNum),
+        .limit(limitNum)
+        .lean(),
       PreviousFYP.countDocuments(query),
     ]);
 
@@ -387,7 +402,8 @@ const getMyDocuments = async (req, res, next) => {
     const documents = await Document.find({ uploadedBy: req.user._id })
       .populate('project', 'title status currentMilestone')
       .populate('proposal', 'title status')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -576,7 +592,7 @@ const getAiSimilarityOverview = async (req, res, next) => {
     const targetAbstract = activeProject?.abstract || activeProposal?.abstract;
 
     if (targetTitle && targetAbstract) {
-      const aiResult = await checkProposalSimilarity(targetTitle, targetAbstract);
+      const aiResult = await checkProposalSimilarity(targetTitle, targetAbstract, allPastFyps);
       currentAnalysis = {
         title: targetTitle,
         domain: activeProject?.domain || activeProposal?.domain || 'Computer Science',
@@ -618,7 +634,8 @@ const getSupervisorsList = async (req, res, next) => {
   try {
     const supervisors = await User.find({ role: 'supervisor', isActive: true })
       .select('name email designation department phone')
-      .sort({ name: 1 });
+      .sort({ name: 1 })
+      .lean();
 
     return res.status(200).json({
       success: true,

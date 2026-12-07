@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   Award,
@@ -15,14 +15,15 @@ import {
 const MilestoneGrading = () => {
   const { toast } = useToast();
 
-  const [projects, setProjects] = useState([]);
-  const [selectedProjectId, setSelectedProjectId] = useState('');
+  const initialProjCached = getCachedData('/supervisor/projects');
+  const [projects, setProjects] = useState(() => initialProjCached?.projects || []);
+  const [selectedProjectId, setSelectedProjectId] = useState(() => initialProjCached?.projects?.[0]?._id || '');
   const [milestoneKey, setMilestoneKey] = useState('proposal_defense');
   const [marksAwarded, setMarksAwarded] = useState('');
   const [maxMarks, setMaxMarks] = useState('100');
   const [remarks, setRemarks] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProjCached);
 
   // Existing marks for selected project
   const [projectMarks, setProjectMarks] = useState([]);
@@ -30,22 +31,27 @@ const MilestoneGrading = () => {
 
   // 1. Fetch supervised projects
   useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        setLoading(true);
-        const res = await api.get('/supervisor/projects');
-        if (res.data?.success && res.data.projects?.length > 0) {
-          setProjects(res.data.projects);
-          setSelectedProjectId(res.data.projects[0]._id);
+    let active = true;
+    swrGet('/supervisor/projects', {
+      onData: (resData) => {
+        if (!active || !resData?.success) return;
+        const projs = resData.projects || [];
+        setProjects(projs);
+        if (projs.length > 0) {
+          setSelectedProjectId((prev) => prev || projs[0]._id);
         }
-      } catch (err) {
-        toast.error('Failed to load supervised projects.');
-      } finally {
         setLoading(false);
-      }
+      },
+      onError: () => {
+        toast.error('Failed to load supervised projects.');
+        if (active) setLoading(false);
+      },
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
     };
-
-    fetchProjects();
   }, []);
 
   // 2. Fetch marks whenever selected project changes

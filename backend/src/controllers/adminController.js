@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const { User, PreviousFYP, Proposal, Project } = require('../models');
 const { parsePreviousFypCsv } = require('../services/csvService');
 const { buildDomainCondition } = require('../utils/domainFilter');
+const { invalidateUserCache } = require('../middleware/authMiddleware');
 
 // ==========================================
 // 1. USER MANAGEMENT (STUDENTS & SUPERVISORS)
@@ -44,7 +45,8 @@ const getUsers = async (req, res, next) => {
         .populate('assignedSupervisor', 'name email designation department')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(limitNum),
+        .limit(limitNum)
+        .lean(),
       User.countDocuments(query),
     ]);
 
@@ -66,10 +68,9 @@ const getUsers = async (req, res, next) => {
 // @access  Admin only
 const getUserById = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id).populate(
-      'assignedSupervisor',
-      'name email designation department'
-    );
+    const user = await User.findById(req.params.id)
+      .populate('assignedSupervisor', 'name email designation department')
+      .lean();
 
     if (!user) {
       return res.status(404).json({
@@ -248,10 +249,12 @@ const updateUser = async (req, res, next) => {
     }
 
     await user.save();
+    invalidateUserCache(user._id);
 
     const updatedUser = await User.findById(user._id)
       .select('-password')
-      .populate('assignedSupervisor', 'name email designation');
+      .populate('assignedSupervisor', 'name email designation')
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -285,6 +288,7 @@ const deleteUser = async (req, res, next) => {
     }
 
     await user.deleteOne();
+    invalidateUserCache(user._id);
 
     res.status(200).json({
       success: true,
@@ -317,6 +321,7 @@ const toggleUserStatus = async (req, res, next) => {
 
     user.isActive = !user.isActive;
     await user.save();
+    invalidateUserCache(user._id);
 
     res.status(200).json({
       success: true,
@@ -366,6 +371,7 @@ const assignSupervisorToStudent = async (req, res, next) => {
 
     student.assignedSupervisor = supervisor._id;
     await student.save();
+    invalidateUserCache(student._id);
 
     // Also update any active proposals or projects where this student is the lead
     await Proposal.updateMany(
@@ -546,7 +552,8 @@ const getPreviousFyps = async (req, res, next) => {
       PreviousFYP.find(query)
         .sort({ year: -1, createdAt: -1 })
         .skip(skip)
-        .limit(limitNum),
+        .limit(limitNum)
+        .lean(),
       PreviousFYP.countDocuments(query),
     ]);
 
@@ -846,7 +853,8 @@ const getAllProposals = async (req, res, next) => {
         .populate('similarityResult')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(limitNum),
+        .limit(limitNum)
+        .lean(),
       Proposal.countDocuments(query),
     ]);
 
@@ -913,7 +921,8 @@ const getAllProjects = async (req, res, next) => {
         .populate('proposal', 'title status similarityScore')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(limitNum),
+        .limit(limitNum)
+        .lean(),
       Project.countDocuments(query),
     ]);
 
@@ -935,29 +944,32 @@ const getAllProjects = async (req, res, next) => {
 // @access  Admin only
 const getDashboardStats = async (req, res, next) => {
   try {
-    const [
-      totalStudents,
-      totalSupervisors,
-      totalProposals,
-      pendingProposals,
-      approvedProposals,
-      rejectedProposals,
-      totalProjects,
-      activeProjects,
-      completedProjects,
-      totalPreviousFyps,
-    ] = await Promise.all([
-      User.countDocuments({ role: 'student' }),
-      User.countDocuments({ role: 'supervisor' }),
-      Proposal.countDocuments(),
-      Proposal.countDocuments({ status: 'pending' }),
-      Proposal.countDocuments({ status: 'approved' }),
-      Proposal.countDocuments({ status: 'rejected' }),
-      Project.countDocuments(),
-      Project.countDocuments({ status: 'in-progress' }),
-      Project.countDocuments({ status: 'completed' }),
+    const [userRoles, proposalStatuses, projectStatuses, totalPreviousFyps] = await Promise.all([
+      User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+      Proposal.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+      Project.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
       PreviousFYP.countDocuments(),
     ]);
+
+    const toCountMap = (rows) =>
+      rows.reduce((acc, row) => {
+        acc[row._id] = row.count;
+        return acc;
+      }, {});
+
+    const userMap = toCountMap(userRoles);
+    const propMap = toCountMap(proposalStatuses);
+    const projMap = toCountMap(projectStatuses);
+
+    const totalStudents = userMap.student || 0;
+    const totalSupervisors = userMap.supervisor || 0;
+    const pendingProposals = propMap.pending || 0;
+    const approvedProposals = propMap.approved || 0;
+    const rejectedProposals = propMap.rejected || 0;
+    const totalProposals = Object.values(propMap).reduce((sum, n) => sum + n, 0);
+    const activeProjects = projMap['in-progress'] || 0;
+    const completedProjects = projMap.completed || 0;
+    const totalProjects = Object.values(projMap).reduce((sum, n) => sum + n, 0);
 
     res.status(200).json({
       success: true,

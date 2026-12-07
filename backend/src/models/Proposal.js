@@ -73,5 +73,8 @@ const ProposalSchema = new mongoose.Schema(
 );
 
 ProposalSchema.index({ title: 'text', abstract: 'text', domain: 'text' });
+ProposalSchema.index({ submittedBy: 1, createdAt: -1 });
+ProposalSchema.index({ supervisor: 1, status: 1, createdAt: -1 });
+ProposalSchema.index({ 'groupMembers.user': 1 });
 
 module.exports = mongoose.model('Proposal', ProposalSchema);

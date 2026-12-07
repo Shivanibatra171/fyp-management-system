@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   Users,
@@ -31,66 +31,95 @@ const SupervisorDashboard = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const [loading, setLoading] = useState(true);
+  const computeSupervisorStats = (students, proposals, projects) => {
+    const pendingProposals = proposals.filter((p) => p.status === 'pending');
+    const completedProjects = projects.filter((p) => p.status === 'completed');
+    const progressValues = projects.map((p) => {
+      if (p.status === 'completed') return 100;
+      if (p.currentMilestone === 'final_defense') return 80;
+      if (p.currentMilestone === 'mid_evaluation') return 50;
+      return 35;
+    });
+    const avg = progressValues.length > 0
+      ? Math.round(progressValues.reduce((a, b) => a + b, 0) / progressValues.length)
+      : 0;
+    return {
+      assignedStudentsCount: students.length,
+      pendingReviewsCount: pendingProposals.length,
+      avgProgress: avg,
+      completedCount: completedProjects.length,
+      studentsList: students,
+      proposalsList: proposals,
+      projectsList: projects,
+    };
+  };
+
+  const cachedStu = getCachedData('/supervisor/students');
+  const cachedProp = getCachedData('/supervisor/proposals');
+  const cachedProj = getCachedData('/supervisor/projects');
+  const hasInitialCache = Boolean(cachedStu || cachedProp || cachedProj);
+
+  const [loading, setLoading] = useState(!hasInitialCache);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'kanban' | 'calendar' | 'analytics'
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const [stats, setStats] = useState({
-    assignedStudentsCount: 0,
-    pendingReviewsCount: 0,
-    avgProgress: 65,
-    completedCount: 2,
-    studentsList: [],
-    proposalsList: [],
-    projectsList: [],
-  });
+  const [stats, setStats] = useState(() =>
+    hasInitialCache
+      ? computeSupervisorStats(
+          cachedStu?.students || [],
+          cachedProp?.proposals || [],
+          cachedProj?.projects || []
+        )
+      : {
+          assignedStudentsCount: 0,
+          pendingReviewsCount: 0,
+          avgProgress: 0,
+          completedCount: 0,
+          studentsList: [],
+          proposalsList: [],
+          projectsList: [],
+        }
+  );
 
   useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setLoading(true);
-        const [studentsRes, proposalsRes, projectsRes] = await Promise.allSettled([
-          api.get('/supervisor/students'),
-          api.get('/supervisor/proposals'),
-          api.get('/supervisor/projects'),
-        ]);
-
-        const students = studentsRes.status === 'fulfilled' ? studentsRes.value.data?.students || [] : [];
-        const proposals = proposalsRes.status === 'fulfilled' ? proposalsRes.value.data?.proposals || [] : [];
-        const projects = projectsRes.status === 'fulfilled' ? projectsRes.value.data?.projects || [] : [];
-
-        const pendingProposals = proposals.filter((p) => p.status === 'pending');
-        const completedProjects = projects.filter((p) => p.status === 'completed');
-
-        // Calculate progress average
-        const progressValues = projects.map((p) => {
-          if (p.status === 'completed') return 100;
-          if (p.currentMilestone === 'final_defense') return 80;
-          if (p.currentMilestone === 'mid_evaluation') return 50;
-          return 35;
-        });
-        const avg = progressValues.length > 0
-          ? Math.round(progressValues.reduce((a, b) => a + b, 0) / progressValues.length)
-          : 0;
-
-        setStats({
-          assignedStudentsCount: students.length,
-          pendingReviewsCount: pendingProposals.length,
-          avgProgress: avg,
-          completedCount: completedProjects.length,
-          studentsList: students,
-          proposalsList: proposals,
-          projectsList: projects,
-        });
-      } catch (err) {
-        toast.error('Could not load supervisor dashboard data.');
-      } finally {
-        setLoading(false);
-      }
+    let active = true;
+    const latest = {
+      students: cachedStu?.students || [],
+      proposals: cachedProp?.proposals || [],
+      projects: cachedProj?.projects || [],
+    };
+    const syncStats = () => {
+      if (!active) return;
+      setStats(computeSupervisorStats(latest.students, latest.proposals, latest.projects));
     };
 
-    fetchDashboardData();
+    Promise.allSettled([
+      swrGet('/supervisor/students', {
+        onData: (d) => {
+          latest.students = d?.students || [];
+          syncStats();
+        },
+      }),
+      swrGet('/supervisor/proposals', {
+        onData: (d) => {
+          latest.proposals = d?.proposals || [];
+          syncStats();
+        },
+      }),
+      swrGet('/supervisor/projects', {
+        onData: (d) => {
+          latest.projects = d?.projects || [];
+          syncStats();
+        },
+      }),
+    ]).finally(() => {
+      if (active) setLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const getStatusBadge = (status) => {

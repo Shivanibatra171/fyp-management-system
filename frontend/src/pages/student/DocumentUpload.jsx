@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   UploadCloud,
@@ -16,29 +16,32 @@ import {
 const DocumentUpload = () => {
   const { toast } = useToast();
 
+  const initialDocs = getCachedData('/student/documents');
   const [title, setTitle] = useState('');
   const [milestoneKey, setMilestoneKey] = useState('proposal_doc');
   const [file, setFile] = useState(null);
-  const [documents, setDocuments] = useState([]);
+  const [documents, setDocuments] = useState(() => initialDocs?.documents || []);
   const [uploading, setUploading] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialDocs);
 
-  const fetchDocuments = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/student/documents');
-      if (res.data?.success) {
-        setDocuments(res.data.documents || []);
-      }
-    } catch (err) {
-      toast.error('Failed to load uploaded documents.');
-    } finally {
-      setLoading(false);
-    }
+  const fetchDocuments = async (force = false) => {
+    await swrGet('/student/documents', {
+      force,
+      onData: (resData) => {
+        if (resData?.success) {
+          setDocuments(resData.documents || []);
+        }
+        setLoading(false);
+      },
+      onError: () => {
+        toast.error('Failed to load uploaded documents.');
+        setLoading(false);
+      },
+    });
   };
 
   useEffect(() => {
-    fetchDocuments();
+    fetchDocuments(false);
   }, []);
 
   const handleFileChange = (e) => {

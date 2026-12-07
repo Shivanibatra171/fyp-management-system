@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   Users,
@@ -37,7 +37,23 @@ const AdminDashboard = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const [loading, setLoading] = useState(true);
+  const mapAdminStats = (s) => ({
+    studentsCount: s?.users?.students ?? 0,
+    supervisorsCount: s?.users?.supervisors ?? 0,
+    proposalsCount: s?.proposals?.total ?? 0,
+    pendingProposals: s?.proposals?.pending ?? 0,
+    approvedProposals: s?.proposals?.approved ?? 0,
+    rejectedProposals: s?.proposals?.rejected ?? 0,
+    projectsCount: s?.projects?.total ?? 0,
+    activeProjects: s?.projects?.active ?? 0,
+    completedProjects: s?.projects?.completed ?? 0,
+    previousFypsCount: s?.previousFyps?.total ?? 0,
+  });
+
+  const cachedStats = getCachedData('/admin/stats');
+  const cachedProps = getCachedData('/admin/proposals', { limit: 6 });
+
+  const [loading, setLoading] = useState(!cachedStats && !cachedProps);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'kanban' | 'calendar' | 'analytics'
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
@@ -55,20 +71,24 @@ const AdminDashboard = () => {
     abstract: '',
   });
 
-  const [stats, setStats] = useState({
-    studentsCount: 0,
-    supervisorsCount: 0,
-    proposalsCount: 0,
-    pendingProposals: 0,
-    approvedProposals: 0,
-    rejectedProposals: 0,
-    projectsCount: 0,
-    activeProjects: 0,
-    completedProjects: 0,
-    previousFypsCount: 0,
-  });
+  const [stats, setStats] = useState(() =>
+    cachedStats?.success
+      ? mapAdminStats(cachedStats.stats)
+      : {
+          studentsCount: 0,
+          supervisorsCount: 0,
+          proposalsCount: 0,
+          pendingProposals: 0,
+          approvedProposals: 0,
+          rejectedProposals: 0,
+          projectsCount: 0,
+          activeProjects: 0,
+          completedProjects: 0,
+          previousFypsCount: 0,
+        }
+  );
 
-  const [recentProposals, setRecentProposals] = useState([]);
+  const [recentProposals, setRecentProposals] = useState(() => cachedProps?.proposals || []);
 
   // Timer interval
   useEffect(() => {
@@ -91,42 +111,34 @@ const AdminDashboard = () => {
   };
 
   useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        setLoading(true);
-        const [statsRes, proposalsRes, previousRes] = await Promise.allSettled([
-          api.get('/admin/stats'),
-          api.get('/admin/proposals?limit=6'),
-          api.get('/admin/previous-fyps?limit=1'),
-        ]);
-
-        if (statsRes.status === 'fulfilled' && statsRes.value.data?.success) {
-          const s = statsRes.value.data.stats;
-          setStats({
-            studentsCount: s.users?.students || 48,
-            supervisorsCount: s.users?.supervisors || 8,
-            proposalsCount: s.proposals?.total || 14,
-            pendingProposals: s.proposals?.pending || 3,
-            approvedProposals: s.proposals?.approved || 10,
-            rejectedProposals: s.proposals?.rejected || 1,
-            projectsCount: s.projects?.total || 12,
-            activeProjects: s.projects?.active || 10,
-            completedProjects: s.projects?.completed || 2,
-            previousFypsCount: s.previousFyps?.total || 84,
-          });
-        }
-
-        if (proposalsRes.status === 'fulfilled' && proposalsRes.value.data?.success) {
-          setRecentProposals(proposalsRes.value.data.proposals || []);
-        }
-      } catch (err) {
+    let active = true;
+    Promise.allSettled([
+      swrGet('/admin/stats', {
+        onData: (resData) => {
+          if (active && resData?.success) {
+            setStats(mapAdminStats(resData.stats));
+          }
+        },
+      }),
+      swrGet('/admin/proposals', {
+        params: { limit: 6 },
+        onData: (resData) => {
+          if (active && resData?.success) {
+            setRecentProposals(resData.proposals || []);
+          }
+        },
+      }),
+    ])
+      .catch(() => {
         toast.error('Failed to load admin analytics.');
-      } finally {
-        setLoading(false);
-      }
-    };
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    fetchDashboard();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleAddProjectSubmit = async (e) => {

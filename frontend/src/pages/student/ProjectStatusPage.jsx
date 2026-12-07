@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../services/api';
+import api, { getCachedData, swrGet } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   FolderKanban,
@@ -22,16 +22,21 @@ import {
 const ProjectStatusPage = () => {
   const { toast } = useToast();
 
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState({
-    proposal: null,
-    project: null,
-    documents: [],
-    feedback: [],
-    marks: [],
-    progressUpdates: [],
-    studentProfile: null,
-  });
+  const initialCached = getCachedData('/student/my-project');
+  const [loading, setLoading] = useState(!initialCached);
+  const [data, setData] = useState(() =>
+    initialCached?.success
+      ? initialCached
+      : {
+          proposal: null,
+          project: null,
+          documents: [],
+          feedback: [],
+          marks: [],
+          progressUpdates: [],
+          studentProfile: null,
+        }
+  );
 
   // New weekly progress form state
   const [weeklyForm, setWeeklyForm] = useState({
@@ -45,22 +50,24 @@ const ProjectStatusPage = () => {
   const [submittingProgress, setSubmittingProgress] = useState(false);
   const [showProgressModal, setShowProgressModal] = useState(false);
 
-  const fetchProjectDetails = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/student/my-project');
-      if (res.data?.success) {
-        setData(res.data);
-      }
-    } catch (err) {
-      toast.error('Failed to load project status.');
-    } finally {
-      setLoading(false);
-    }
+  const fetchProjectDetails = async (force = false) => {
+    await swrGet('/student/my-project', {
+      force,
+      onData: (resData) => {
+        if (resData?.success) {
+          setData(resData);
+        }
+        setLoading(false);
+      },
+      onError: () => {
+        toast.error('Failed to load project status.');
+        setLoading(false);
+      },
+    });
   };
 
   useEffect(() => {
-    fetchProjectDetails();
+    fetchProjectDetails(false);
   }, []);
 
   const handleWeeklySubmit = async (e) => {

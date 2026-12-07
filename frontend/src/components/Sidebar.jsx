@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { prefetchRoute } from '../utils/prefetch';
 import {
   LayoutDashboard,
   FilePlus,
@@ -94,6 +95,9 @@ const Sidebar = ({ isOpen, onClose }) => {
                   key={link.to}
                   to={link.to}
                   end={link.end}
+                  onMouseEnter={() => prefetchRoute(link.to)}
+                  onFocus={() => prefetchRoute(link.to)}
+                  onTouchStart={() => prefetchRoute(link.to)}
                   onClick={() => onClose && onClose()}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${

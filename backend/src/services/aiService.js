@@ -190,11 +190,14 @@ function computeFallbackSimilarity(queryTitle, queryAbstract, pastProjects, thre
  * @param {string} abstract - Proposal abstract
  * @returns {Promise<{ max_similarity: number, has_warning: boolean, warning_message: string, top_matches: Array, total_compared: number }>}
  */
-const checkProposalSimilarity = async (title, abstract) => {
-  // 1. Fetch all past FYP records from database
-  const pastProjects = await PreviousFYP.find({}).select(
-    '_id title abstract year domain categories technologies supervisorName'
-  );
+const checkProposalSimilarity = async (title, abstract, preloadedProjects = null) => {
+  // 1. Fetch all past FYP records from database unless already preloaded by caller
+  const pastProjects =
+    Array.isArray(preloadedProjects)
+      ? preloadedProjects
+      : await PreviousFYP.find({})
+          .select('_id title abstract year domain categories technologies supervisorName')
+          .lean();
 
   if (!pastProjects || pastProjects.length === 0) {
     return {

@@ -114,4 +114,8 @@ UserSchema.methods.getSignedJwtToken = function () {
   );
 };
 
+UserSchema.index({ role: 1, isActive: 1, name: 1 });
+UserSchema.index({ assignedSupervisor: 1, role: 1 });
+UserSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model('User', UserSchema);

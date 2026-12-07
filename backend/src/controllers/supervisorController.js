@@ -18,48 +18,23 @@ const getAssignedStudents = async (req, res, next) => {
   try {
     const supervisorId = req.user._id;
 
-    // 1. Find students directly assigned via User profile
-    const directStudents = await User.find({
-      role: 'student',
-      assignedSupervisor: supervisorId,
-    }).select('-password');
-
-    // 2. Find students via active projects under this supervisor
-    const supervisorProjects = await Project.find({ supervisor: supervisorId })
-      .populate('students', '-password')
-      .populate('proposal', 'title status');
-
-    const projectStudentIds = [];
-    const projectStudentMap = new Map();
-
-    for (const proj of supervisorProjects) {
-      for (const stu of proj.students) {
-        projectStudentIds.push(stu._id.toString());
-        projectStudentMap.set(stu._id.toString(), {
-          project: {
-            id: proj._id,
-            title: proj.title,
-            status: proj.status,
-            currentMilestone: proj.currentMilestone,
-            finalMarks: proj.finalMarks,
-          },
-        });
-      }
-    }
-
-    // Combine distinct students
-    const allStudentIds = new Set([
-      ...directStudents.map((s) => s._id.toString()),
-      ...projectStudentIds,
+    // Fetch directly assigned students and supervised projects in parallel
+    const [directStudents, supervisorProjects] = await Promise.all([
+      User.find({
+        role: 'student',
+        assignedSupervisor: supervisorId,
+      })
+        .select('-password')
+        .lean(),
+      Project.find({ supervisor: supervisorId })
+        .populate('students', '-password')
+        .populate('proposal', 'title status')
+        .lean(),
     ]);
 
-    const combinedStudents = await User.find({
-      _id: { $in: Array.from(allStudentIds) },
-    }).select('-password');
-
-    const result = combinedStudents.map((stu) => {
-      const extra = projectStudentMap.get(stu._id.toString()) || {};
-      return {
+    const studentMap = new Map();
+    for (const stu of directStudents) {
+      studentMap.set(stu._id.toString(), {
         _id: stu._id,
         name: stu.name,
         email: stu.email,
@@ -68,9 +43,40 @@ const getAssignedStudents = async (req, res, next) => {
         batch: stu.batch,
         phone: stu.phone,
         isActive: stu.isActive,
-        projectInfo: extra.project || null,
+        projectInfo: null,
+      });
+    }
+
+    for (const proj of supervisorProjects) {
+      const projectInfo = {
+        id: proj._id,
+        title: proj.title,
+        status: proj.status,
+        currentMilestone: proj.currentMilestone,
+        finalMarks: proj.finalMarks,
       };
-    });
+      for (const stu of proj.students || []) {
+        const key = stu._id.toString();
+        const existing = studentMap.get(key);
+        if (existing) {
+          existing.projectInfo = projectInfo;
+        } else {
+          studentMap.set(key, {
+            _id: stu._id,
+            name: stu.name,
+            email: stu.email,
+            studentId: stu.studentId,
+            department: stu.department,
+            batch: stu.batch,
+            phone: stu.phone,
+            isActive: stu.isActive,
+            projectInfo,
+          });
+        }
+      }
+    }
+
+    const result = Array.from(studentMap.values());
 
     res.status(200).json({
       success: true,
@@ -100,7 +106,8 @@ const getAssignedProposals = async (req, res, next) => {
       .populate('submittedBy', 'name email studentId department batch')
       .populate('supervisor', 'name email designation department')
       .populate('similarityResult')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -279,7 +286,8 @@ const getProjectFeedback = async (req, res, next) => {
   try {
     const feedbackList = await Feedback.find({ project: req.params.id })
       .populate('author', 'name email designation')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -498,7 +506,8 @@ const getProjectMarks = async (req, res, next) => {
   try {
     const marks = await Marks.find({ project: req.params.id })
       .populate('gradedBy', 'name email designation')
-      .sort({ createdAt: 1 });
+      .sort({ createdAt: 1 })
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -518,7 +527,8 @@ const getAssignedProjects = async (req, res, next) => {
     const projects = await Project.find({ supervisor: req.user._id })
       .populate('students', 'name email studentId department batch')
       .populate('proposal', 'title status similarityScore')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -538,7 +548,7 @@ const getSupervisorProgressUpdates = async (req, res, next) => {
     const supervisorId = req.user._id;
 
     // Find all projects supervised by this supervisor
-    const projects = await Project.find({ supervisor: supervisorId }).select('_id title');
+    const projects = await Project.find({ supervisor: supervisorId }).select('_id title').lean();
     const projectIds = projects.map((p) => p._id);
 
     const progressUpdates = await ProgressUpdate.find({
@@ -546,7 +556,8 @@ const getSupervisorProgressUpdates = async (req, res, next) => {
     })
       .populate('project', 'title status currentMilestone')
       .populate('student', 'name email studentId department')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -568,7 +579,8 @@ const getAiSimilarityOverview = async (req, res, next) => {
       Proposal.find({ $or: [{ supervisor: req.user._id }, { supervisor: null }] })
         .populate('submittedBy', 'name email studentId department')
         .populate('similarityResult')
-        .sort({ createdAt: -1 }),
+        .sort({ createdAt: -1 })
+        .lean(),
     ]);
 
     const domainCountsMap = {};
@@ -581,12 +593,31 @@ const getAiSimilarityOverview = async (req, res, next) => {
       .map(([domain, count]) => ({ domain, count }))
       .sort((a, b) => b.count - a.count);
 
+    // Fetch feedback for all proposals in a single query instead of N+1 queries
+    const proposalIds = proposals.map((p) => p._id);
+    const allFeedback = proposalIds.length
+      ? await Feedback.find({ proposal: { $in: proposalIds } })
+          .populate('author', 'name')
+          .sort({ createdAt: -1 })
+          .lean()
+      : [];
+
+    const feedbackByProposal = new Map();
+    for (const fb of allFeedback) {
+      const pid = String(fb.proposal);
+      const list = feedbackByProposal.get(pid) || [];
+      if (list.length < 3) {
+        list.push(fb);
+        feedbackByProposal.set(pid, list);
+      }
+    }
+
     // Ensure every proposal has up-to-date similarity data against the 87 corpus (in parallel)
     const enrichedProposals = await Promise.all(
       proposals.map(async (prop) => {
         let simData = prop.similarityResult;
         if (!simData || !simData.topMatches || simData.topMatches.length === 0) {
-          const aiRes = await checkProposalSimilarity(prop.title, prop.abstract);
+          const aiRes = await checkProposalSimilarity(prop.title, prop.abstract, allPastFyps);
           const mappedMatches = (aiRes.top_matches || []).map((m) => ({
             previousFypId: m.id,
             title: m.title,
@@ -618,11 +649,7 @@ const getAiSimilarityOverview = async (req, res, next) => {
             .catch(() => {});
         }
 
-        const propFeedback = await Feedback.find({ proposal: prop._id })
-          .populate('author', 'name')
-          .sort({ createdAt: -1 })
-          .limit(3)
-          .lean();
+        const propFeedback = feedbackByProposal.get(String(prop._id)) || [];
 
         return {
           _id: prop._id,
